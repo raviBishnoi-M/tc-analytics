@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)file:///C:/Users/HP/Downloads/TC_Dashboard_Final.html -->
+<html lang="hi"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TC Analytics — Ravi Bishnoi · Bajju MCC</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&amp;family=Orbitron:wght@400;700;900&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════
+   ROOT VARS
+════════════════════════════════════════ */
+:root{
+  --blue:#00d4ff; --purple:#b347ff; --green:#00ff9d;
+  --amber:#ffaa00; --red:#ff4d6d; --pink:#ff6eb4;
+  --bg:#030a14; --bg2:#071220; --bg3:#0a1a2e;
+  --card:rgba(10,24,50,0.82); --card2:rgba(16,10,40,0.82);
+  --gb:rgba(0,212,255,0.13); --gb2:rgba(179,71,255,0.13);
+  --tp:rgba(180,210,255,0.72); --tm:rgba(100,150,200,0.55);
+  --sw:240px; --th:58px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Rajdhani','Noto Sans Devanagari',sans-serif;
+  background:var(--bg);color:#e8f4ff;display:flex;overflow:hidden}
+
+/* ════════════════════════════════════════
+   BACKGROUND LAYERS
+════════════════════════════════════════ */
+#bgLayer{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 18% 12%,rgba(0,212,255,.08) 0%,transparent 55%),
+    radial-gradient(ellipse 55% 65% at 90% 85%,rgba(179,71,255,.07) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 35% at 60% 45%,rgba(0,255,157,.025) 0%,transparent 50%)}
+#gridBg{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,.032) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,.032) 1px,transparent 1px);
+  background-size:42px 42px}
+#milkCanvas{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5}
+#cowSvg{position:fixed;bottom:-10px;right:var(--sw);width:min(420px,38vw);
+  opacity:.048;pointer-events:none;z-index:1;
+  animation:cowFloat 9s ease-in-out infinite;transform-origin:bottom center}
+@keyframes cowFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+
+/* ════════════════════════════════════════
+   SIDEBAR
+════════════════════════════════════════ */
+.sidebar{
+  width:var(--sw);min-width:var(--sw);height:100vh;
+  background:rgba(4,12,28,.95);border-right:1px solid var(--gb);
+  backdrop-filter:blur(22px);display:flex;flex-direction:column;
+  position:relative;z-index:50;flex-shrink:0;overflow-y:auto;overflow-x:hidden}
+
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--gb);flex-shrink:0}
+.sb-cow{width:52px;height:36px;margin-bottom:6px;
+  filter:drop-shadow(0 0 7px rgba(0,212,255,.55))}
+.sb-title{font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:900;
+  color:var(--blue);letter-spacing:.1em;text-transform:uppercase}
+.sb-sub{font-size:.6rem;color:var(--tm);margin-top:2px;letter-spacing:.04em}
+
+/* Author card */
+.sb-author{margin:10px 12px 0;padding:12px 14px;
+  background:rgba(0,15,35,0.9);
+  border:1px solid rgba(0,212,255,.4);border-radius:12px;position:relative;overflow:hidden;
+  box-shadow:0 0 18px rgba(0,212,255,.08) inset}
+.sb-author::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--purple));opacity:1}
+.sb-auth-name{font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:900;
+  color:var(--blue);letter-spacing:.07em;
+  text-shadow:0 0 14px rgba(0,212,255,.8);white-space:nowrap}
+.sb-auth-role{font-size:.63rem;color:rgba(180,220,255,.85);margin-top:5px;font-weight:600}
+.sb-auth-org{font-size:.6rem;color:#c084ff;margin-top:2px;
+  opacity:1;font-weight:600;text-shadow:0 0 8px rgba(179,71,255,.6)}
+
+.sb-nav{padding:14px 0;flex:1}
+.sb-section{font-size:.58rem;font-weight:700;letter-spacing:.15em;
+  color:var(--tm);text-transform:uppercase;padding:0 16px 7px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 16px;
+  cursor:pointer;border:none;background:transparent;width:100%;text-align:left;
+  font-family:'Rajdhani',sans-serif;font-size:.86rem;font-weight:600;
+  color:var(--tp);letter-spacing:.04em;transition:all .2s;
+  border-left:3px solid transparent;position:relative}
+.sb-item:hover{color:var(--blue);background:rgba(0,212,255,.06)}
+.sb-item.act{color:var(--blue);background:rgba(0,212,255,.1);border-left-color:var(--blue)}
+.sb-item.act-p{color:var(--purple);background:rgba(179,71,255,.1);border-left-color:var(--purple)}
+.sb-item.act-a{color:var(--amber);background:rgba(255,170,0,.08);border-left-color:var(--amber)}
+.sb-dot{width:7px;height:7px;border-radius:50%;background:var(--tm);flex-shrink:0;transition:all .2s}
+.sb-item.act .sb-dot{background:var(--blue);box-shadow:0 0 7px var(--blue)}
+.sb-item.act-p .sb-dot{background:var(--purple);box-shadow:0 0 7px var(--purple)}
+.sb-item.act-a .sb-dot{background:var(--amber);box-shadow:0 0 7px var(--amber)}
+.sb-badge{margin-left:auto;font-size:.58rem;padding:2px 7px;border-radius:10px;
+  background:rgba(0,212,255,.14);color:var(--blue);border:1px solid rgba(0,212,255,.28)}
+
+.sb-footer{padding:12px 16px;border-top:1px solid var(--gb);flex-shrink:0}
+.ver-badge{display:inline-block;padding:2px 8px;border-radius:10px;
+  background:rgba(0,255,157,.1);color:var(--green);border:1px solid rgba(0,255,157,.22);
+  font-size:.58rem;font-family:'Orbitron',sans-serif;font-weight:700}
+
+/* ════════════════════════════════════════
+   MAIN AREA
+════════════════════════════════════════ */
+.main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative;z-index:2}
+
+/* TOPBAR */
+.topbar{height:var(--th);background:rgba(4,12,28,.9);border-bottom:1px solid var(--gb);
+  backdrop-filter:blur(20px);display:flex;align-items:center;padding:0 20px;gap:14px;
+  flex-shrink:0;z-index:40}
+.tb-title{font-family:'Orbitron',sans-serif;font-size:.72rem;font-weight:700;
+  color:var(--blue);letter-spacing:.1em;white-space:nowrap}
+.tb-div{width:1px;height:22px;background:var(--gb)}
+.tb-month{font-size:.92rem;font-weight:700;color:#e8f4ff;letter-spacing:.05em;white-space:nowrap}
+.tb-author{font-family:'Orbitron',sans-serif;font-size:.6rem;color:var(--purple);
+  letter-spacing:.06em;opacity:.85;white-space:nowrap}
+.live-ind{display:flex;align-items:center;gap:5px;font-size:.62rem;
+  color:var(--green);font-weight:700;letter-spacing:.07em;white-space:nowrap}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);
+  animation:livePulse 2s ease-in-out infinite}
+@keyframes livePulse{0%,100%{box-shadow:0 0 4px var(--green)}50%{box-shadow:0 0 14px var(--green)}}
+.tb-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+
+/* CONTROLS BAR */
+.ctrlbar{padding:8px 20px;border-bottom:1px solid var(--gb);
+  background:rgba(3,10,20,.75);backdrop-filter:blur(12px);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.day-grp{display:flex;gap:2px;background:rgba(0,212,255,.07);
+  border:1px solid var(--gb);border-radius:8px;padding:3px}
+.day-btn{padding:4px 11px;border-radius:6px;border:none;background:transparent;
+  color:var(--tp);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.76rem;
+  cursor:pointer;transition:all .2s;letter-spacing:.04em}
+.day-btn.act{background:var(--blue);color:#000;box-shadow:0 0 10px rgba(0,212,255,.4)}
+.inp-days{width:68px;background:rgba(0,212,255,.07);border:1px solid var(--gb);
+  border-radius:8px;padding:5px 9px;color:#e8f4ff;font-family:'Rajdhani',sans-serif;
+  font-size:.8rem;font-weight:600;text-align:center;outline:none;transition:all .2s}
+.inp-days:focus{border-color:var(--blue);box-shadow:0 0 8px rgba(0,212,255,.2)}
+.btn-n{display:flex;align-items:center;gap:5px;padding:5px 13px;border-radius:8px;
+  border:1px solid var(--gb);background:rgba(0,212,255,.06);color:var(--tp);
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.76rem;
+  cursor:pointer;transition:all .2s;white-space:nowrap;letter-spacing:.04em}
+.btn-n:hover{border-color:var(--blue);color:var(--blue);background:rgba(0,212,255,.11);
+  box-shadow:0 0 10px rgba(0,212,255,.14)}
+.btn-n.g:hover{border-color:var(--green);color:var(--green);background:rgba(0,255,157,.07)}
+.btn-n.a:hover{border-color:var(--amber);color:var(--amber);background:rgba(255,170,0,.07)}
+.btn-n.r:hover{border-color:var(--red);color:var(--red);background:rgba(255,77,109,.07)}
+.btn-n.p:hover{border-color:var(--purple);color:var(--purple);background:rgba(179,71,255,.07)}
+
+/* HOLIDAY BAR */
+.holbar{padding:6px 20px;border-bottom:1px solid rgba(179,71,255,.18);
+  background:rgba(179,71,255,.05);display:flex;gap:12px;flex-wrap:wrap;
+  align-items:center;font-size:.73rem;flex-shrink:0}
+.hl-lbl{color:var(--purple);font-weight:700;letter-spacing:.06em;font-size:.7rem;white-space:nowrap}
+.hbadge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;
+  border-radius:9px;font-weight:700;font-size:.67rem;letter-spacing:.04em;border:1px solid}
+.hbp{background:rgba(179,71,255,.14);color:#d08fff;border-color:rgba(179,71,255,.38)}
+.hba{background:rgba(255,170,0,.1);color:var(--amber);border-color:rgba(255,170,0,.33)}
+.hinfo{color:var(--blue);font-weight:700;font-size:.7rem;margin-left:3px}
+
+/* SCROLL AREA */
+.scroll-area{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px 20px}
+.scroll-area::-webkit-scrollbar{width:4px}
+.scroll-area::-webkit-scrollbar-track{background:transparent}
+.scroll-area::-webkit-scrollbar-thumb{background:rgba(0,212,255,.2);border-radius:4px}
+
+/* ════════════════════════════════════════
+   KPI CARDS (Screenshot style — colored)
+════════════════════════════════════════ */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px}
+.kc{border-radius:14px;padding:14px 16px;position:relative;overflow:hidden;
+  cursor:default;transition:all .3s ease;animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.kc:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,.4)}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:100%;
+  opacity:.9;z-index:0;border-radius:14px}
+.kc>*{position:relative;z-index:1}
+/* Blue */
+.kc-b::before{background:linear-gradient(135deg,#0d3a5c,#0a2a45)}
+.kc-b{border:1px solid rgba(0,212,255,.35);box-shadow:0 0 22px rgba(0,212,255,.1)}
+/* Green */
+.kc-g::before{background:linear-gradient(135deg,#0a3d2e,#072b1e)}
+.kc-g{border:1px solid rgba(0,255,157,.3);box-shadow:0 0 22px rgba(0,255,157,.08)}
+/* Amber */
+.kc-a::before{background:linear-gradient(135deg,#3d2a00,#2b1d00)}
+.kc-a{border:1px solid rgba(255,170,0,.35);box-shadow:0 0 22px rgba(255,170,0,.1)}
+/* Red */
+.kc-r::before{background:linear-gradient(135deg,#3d0a1a,#2b0712)}
+.kc-r{border:1px solid rgba(255,77,109,.3);box-shadow:0 0 22px rgba(255,77,109,.08)}
+/* Purple */
+.kc-p::before{background:linear-gradient(135deg,#28104a,#1a0b30)}
+.kc-p{border:1px solid rgba(179,71,255,.3);box-shadow:0 0 22px rgba(179,71,255,.08)}
+/* Pink */
+.kc-pk::before{background:linear-gradient(135deg,#3d0a28,#2b071a)}
+.kc-pk{border:1px solid rgba(255,110,180,.3);box-shadow:0 0 22px rgba(255,110,180,.08)}
+
+.kc-icon{font-size:1.3rem;margin-bottom:6px;display:block}
+.kc-label{font-size:.6rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;opacity:.72;margin-bottom:3px}
+.kc-val{font-family:'Orbitron',sans-serif;font-size:1.12rem;font-weight:700;
+  line-height:1.1;letter-spacing:.02em}
+.kc-delta{font-size:.62rem;margin-top:3px;opacity:.8;font-weight:600}
+.kc-b .kc-val,.kc-b .kc-label,.kc-b .kc-delta{color:var(--blue)}
+.kc-g .kc-val,.kc-g .kc-label,.kc-g .kc-delta{color:var(--green)}
+.kc-a .kc-val,.kc-a .kc-label,.kc-a .kc-delta{color:var(--amber)}
+.kc-r .kc-val,.kc-r .kc-label,.kc-r .kc-delta{color:var(--red)}
+.kc-p .kc-val,.kc-p .kc-label,.kc-p .kc-delta{color:var(--purple)}
+.kc-pk .kc-val,.kc-pk .kc-label,.kc-pk .kc-delta{color:var(--pink)}
+
+/* ════════════════════════════════════════
+   CHART ROW
+════════════════════════════════════════ */
+.chart-row{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:14px;margin-bottom:18px}
+.glass-panel{background:var(--card);border:1px solid var(--gb);
+  border-radius:16px;backdrop-filter:blur(14px);overflow:hidden;
+  animation:fadeUp .55s ease both;position:relative}
+.glass-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:.6}
+.glass-panel.purple-panel::before{background:linear-gradient(90deg,transparent,var(--purple),transparent)}
+.glass-panel.green-panel::before{background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.gp-head{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px 0}
+.gp-title{font-family:'Orbitron',sans-serif;font-size:.65rem;font-weight:700;
+  color:var(--blue);letter-spacing:.09em;text-transform:uppercase;
+  display:flex;align-items:center;gap:7px}
+.gp-title::before{content:'';width:3px;height:14px;background:var(--blue);
+  border-radius:2px;box-shadow:0 0 7px var(--blue)}
+.purple-panel .gp-title{color:var(--purple)}
+.purple-panel .gp-title::before{background:var(--purple);box-shadow:0 0 7px var(--purple)}
+.green-panel .gp-title{color:var(--green)}
+.green-panel .gp-title::before{background:var(--green);box-shadow:0 0 7px var(--green)}
+.gp-sub{font-size:.6rem;color:var(--tm);letter-spacing:.04em}
+.chart-wrap{padding:10px 14px 14px;position:relative;height:185px}
+
+/* Donut legend */
+.donut-legend{padding:0 16px 14px;display:flex;flex-direction:column;gap:5px}
+.dl-item{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--tp)}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dl-pct{margin-left:auto;font-family:'Orbitron',sans-serif;font-size:.64rem;font-weight:700}
+
+/* Bar chart legend */
+.bar-legend{padding:4px 16px 12px;display:flex;gap:14px}
+.bl-item{display:flex;align-items:center;gap:5px;font-size:.68rem;color:var(--tm)}
+.bl-sq{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* ════════════════════════════════════════
+   BOTTOM ROW — Table + Line Chart
+════════════════════════════════════════ */
+.bottom-row{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:18px}
+
+/* Table Panel */
+.table-panel{background:var(--card);border:1px solid var(--gb);
+  border-radius:16px;backdrop-filter:blur(14px);overflow:hidden;
+  animation:fadeUp .6s ease both;position:relative}
+.table-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--blue),var(--purple),transparent);opacity:.7}
+.tp-head{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;border-bottom:1px solid var(--gb);
+  background:rgba(0,212,255,.04)}
+.tp-title{font-family:'Orbitron',sans-serif;font-size:.65rem;font-weight:700;
+  color:var(--blue);letter-spacing:.09em;text-transform:uppercase;
+  display:flex;align-items:center;gap:7px}
+.tp-title::before{content:'';width:3px;height:14px;background:var(--blue);
+  border-radius:2px;box-shadow:0 0 7px var(--blue)}
+.tp-info{font-size:.62rem;color:var(--tm);letter-spacing:.05em;text-transform:uppercase}
+.tbl-wrap{overflow-x:auto;max-height:340px;overflow-y:auto}
+.tbl-wrap::-webkit-scrollbar{width:3px;height:3px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:rgba(0,212,255,.2);border-radius:3px}
+table.dt{width:100%;border-collapse:collapse;font-size:.76rem;min-width:750px}
+table.dt thead tr{background:rgba(0,212,255,.07);border-bottom:1px solid rgba(0,212,255,.18)}
+table.dt thead th{padding:8px 7px;text-align:center;font-size:.63rem;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--blue);white-space:nowrap;
+  border-right:1px solid rgba(0,212,255,.07)}
+table.dt thead th:last-child{border-right:none}
+table.dt tbody tr{border-bottom:1px solid rgba(0,212,255,.055);transition:all .15s}
+table.dt tbody tr:hover{background:rgba(0,212,255,.05)}
+table.dt tbody tr:nth-child(even){background:rgba(0,0,25,.18)}
+table.dt td{padding:6px 6px;text-align:center;color:#e8f4ff;
+  border-right:1px solid rgba(0,212,255,.05);font-weight:500}
+table.dt td:last-child{border-right:none}
+table.dt tfoot tr{background:rgba(0,212,255,.1)!important;border-top:1px solid rgba(0,212,255,.28)}
+table.dt tfoot td{padding:8px 7px;font-family:'Orbitron',sans-serif;
+  font-size:.62rem;font-weight:700;color:var(--blue)}
+table.dt td input{width:100%;background:rgba(0,212,255,.07);
+  border:1px solid rgba(0,212,255,.14);border-radius:6px;
+  padding:3px 5px;color:#e8f4ff;font-family:'Rajdhani',sans-serif;
+  font-size:.75rem;font-weight:600;text-align:center;outline:none;
+  min-width:52px;transition:all .2s}
+table.dt td input:focus{border-color:var(--blue);box-shadow:0 0 7px rgba(0,212,255,.2)}
+.rbadge{display:inline-block;background:linear-gradient(135deg,rgba(0,212,255,.18),rgba(179,71,255,.18));
+  border:1px solid rgba(0,212,255,.28);color:var(--blue);border-radius:5px;
+  padding:2px 7px;font-family:'Orbitron',sans-serif;font-size:.6rem;font-weight:700}
+.tc-amt{font-family:'Orbitron',sans-serif;font-size:.68rem;font-weight:700;color:var(--green)}
+.cpl-v{font-family:'Orbitron',sans-serif;font-size:.66rem;font-weight:700;color:var(--amber)}
+.auto-btn{font-size:.57rem;padding:2px 5px;border:1px solid rgba(179,71,255,.38);
+  border-radius:4px;background:rgba(179,71,255,.1);color:#c084ff;
+  cursor:pointer;margin-top:2px;display:block;font-family:'Rajdhani',sans-serif;
+  font-weight:700;transition:all .14s;white-space:nowrap}
+.auto-btn:hover{background:rgba(179,71,255,.24);box-shadow:0 0 5px rgba(179,71,255,.3)}
+.del-btn{padding:3px 7px;border-radius:5px;border:1px solid rgba(255,77,109,.28);
+  background:rgba(255,77,109,.07);color:var(--red);cursor:pointer;
+  font-size:.62rem;font-family:'Rajdhani',sans-serif;font-weight:700;transition:all .14s}
+.del-btn:hover{background:rgba(255,77,109,.2);box-shadow:0 0 7px rgba(255,77,109,.22)}
+.days-disp{font-family:'Orbitron',sans-serif;font-size:.68rem;font-weight:700;color:var(--blue)}
+
+/* Line chart panel */
+.line-panel{background:var(--card2);border:1px solid var(--gb2);
+  border-radius:16px;backdrop-filter:blur(14px);overflow:hidden;
+  animation:fadeUp .6s ease both;position:relative}
+.line-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--purple),transparent);opacity:.7}
+.line-chart-wrap{padding:10px 14px 14px;height:340px}
+
+/* Compare panel */
+.compare-full{background:var(--card2);border:1px solid var(--gb2);
+  border-radius:16px;backdrop-filter:blur(14px);overflow:hidden;
+  animation:fadeUp .5s ease both;position:relative}
+.compare-full::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--purple),transparent);opacity:.7}
+.cf-head{display:flex;align-items:center;padding:14px 18px;
+  border-bottom:1px solid var(--gb2);background:rgba(179,71,255,.05)}
+.cf-title{font-family:'Orbitron',sans-serif;font-size:.68rem;font-weight:700;
+  color:var(--purple);letter-spacing:.1em;
+  display:flex;align-items:center;gap:7px}
+.cf-title::before{content:'';width:3px;height:14px;background:var(--purple);
+  border-radius:2px;box-shadow:0 0 7px var(--purple)}
+table.cmp{width:100%;border-collapse:collapse;font-size:.78rem}
+table.cmp thead th{background:rgba(179,71,255,.08);color:var(--purple);
+  padding:9px 12px;text-align:center;font-size:.65rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  border-bottom:1px solid rgba(179,71,255,.18);border-right:1px solid rgba(179,71,255,.08)}
+table.cmp td{padding:7px 11px;text-align:center;color:#e8f4ff;
+  border-bottom:1px solid rgba(179,71,255,.07);border-right:1px solid rgba(179,71,255,.07)}
+table.cmp tbody tr:hover td{background:rgba(179,71,255,.05)}
+.best-lbl{color:var(--green)!important;font-family:'Orbitron',sans-serif;
+  font-size:.62rem;font-weight:700}
+.worst-lbl{color:var(--red)!important;font-weight:700}
+.cpl-cmp{font-size:.65rem;color:#c084ff;font-family:'Orbitron',sans-serif}
+
+/* ════════════════════════════════════════
+   HIDDEN
+════════════════════════════════════════ */
+.hidden{display:none!important}
+
+/* ════════════════════════════════════════
+   HAMBURGER
+════════════════════════════════════════ */
+.hbg{display:none;flex-direction:column;gap:4px;cursor:pointer;
+  padding:7px;border:1px solid var(--gb);border-radius:7px;background:rgba(0,212,255,.07)}
+.hbg span{display:block;width:17px;height:2px;background:var(--blue);border-radius:2px}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);
+  z-index:49;backdrop-filter:blur(3px)}
+
+/* ════════════════════════════════════════
+   MODAL
+════════════════════════════════════════ */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);
+  backdrop-filter:blur(7px);z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-box{background:rgba(6,16,36,.97);border:1px solid var(--gb);border-radius:18px;
+  width:min(490px,95vw);max-height:88vh;overflow-y:auto;
+  box-shadow:0 0 60px rgba(0,212,255,.14),0 0 120px rgba(179,71,255,.07);
+  animation:fadeUp .28s ease}
+.modal-box::before{content:'';display:block;height:2px;
+  background:linear-gradient(90deg,transparent,var(--blue),var(--purple),transparent);
+  border-radius:18px 18px 0 0}
+.m-head{display:flex;align-items:center;justify-content:space-between;
+  padding:15px 20px 12px;border-bottom:1px solid var(--gb)}
+.m-title{font-family:'Orbitron',sans-serif;font-size:.7rem;font-weight:700;
+  color:var(--blue);letter-spacing:.1em}
+.m-close{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.3);
+  border-radius:6px;color:var(--red);font-size:.82rem;
+  width:27px;height:27px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .14s}
+.m-close:hover{background:rgba(255,77,109,.22)}
+.m-body{padding:15px 20px 20px}
+.m-tabs{display:flex;gap:4px;margin-bottom:15px}
+.m-tab{padding:5px 13px;border-radius:7px;border:1px solid var(--gb);
+  background:transparent;color:var(--tm);
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.73rem;
+  cursor:pointer;transition:all .18s}
+.m-tab.act{background:rgba(0,212,255,.1);border-color:var(--blue);color:var(--blue)}
+.hol-form{padding:11px;background:rgba(0,212,255,.04);
+  border:1px solid var(--gb);border-radius:10px;margin-bottom:13px}
+.hol-form-title{font-size:.6rem;font-weight:700;color:var(--blue);
+  letter-spacing:.1em;text-transform:uppercase;margin-bottom:9px}
+.hol-grid{display:grid;grid-template-columns:1fr 1.4fr 1fr auto;gap:7px;align-items:end}
+.hol-lbl{font-size:.6rem;font-weight:700;color:var(--tm);letter-spacing:.07em;
+  text-transform:uppercase;margin-bottom:3px;display:block}
+.h-inp{background:rgba(0,212,255,.07);border:1px solid var(--gb);border-radius:7px;
+  padding:6px 9px;color:#e8f4ff;font-family:'Rajdhani',sans-serif;
+  font-size:.8rem;font-weight:600;outline:none;width:100%;transition:all .18s}
+.h-inp:focus{border-color:var(--blue);box-shadow:0 0 7px rgba(0,212,255,.18)}
+.h-sel{background:rgba(0,212,255,.07);border:1px solid var(--gb);border-radius:7px;
+  padding:6px 9px;color:#e8f4ff;font-family:'Rajdhani',sans-serif;
+  font-size:.8rem;font-weight:600;outline:none;width:100%;-webkit-appearance:none}
+.h-sel option{background:#0a1628}
+.add-btn{padding:6px 13px;border-radius:7px;
+  background:linear-gradient(135deg,rgba(0,212,255,.2),rgba(0,255,157,.13));
+  border:1px solid rgba(0,212,255,.33);color:var(--blue);
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.78rem;
+  cursor:pointer;transition:all .18s;white-space:nowrap}
+.add-btn:hover{background:rgba(0,212,255,.25);box-shadow:0 0 10px rgba(0,212,255,.18)}
+.hol-list-title{font-size:.6rem;font-weight:700;letter-spacing:.1em;
+  color:var(--tm);text-transform:uppercase;margin-bottom:7px}
+.hol-li{display:flex;align-items:center;gap:9px;padding:7px 11px;border-radius:7px;
+  border:1px solid rgba(0,212,255,.1);background:rgba(0,212,255,.04);margin-bottom:5px;
+  animation:fadeUp .18s ease}
+.hol-day{font-family:'Orbitron',sans-serif;font-size:.63rem;color:var(--blue);min-width:22px}
+.hol-tag{font-size:.62rem;padding:2px 8px;border-radius:8px;font-weight:700;border:1px solid}
+.tag-p{background:rgba(179,71,255,.14);color:#d08fff;border-color:rgba(179,71,255,.38)}
+.tag-a{background:rgba(255,170,0,.1);color:var(--amber);border-color:rgba(255,170,0,.33)}
+.hol-text{flex:1;font-size:.75rem;color:var(--tp)}
+.hol-del{background:transparent;border:none;color:rgba(255,77,109,.55);
+  cursor:pointer;font-size:.82rem;padding:2px 4px;transition:all .14s}
+.hol-del:hover{color:var(--red)}
+.hol-info-box{margin-top:13px;padding:9px 11px;
+  background:rgba(255,170,0,.06);border:1px solid rgba(255,170,0,.18);
+  border-radius:7px;font-size:.7rem;color:var(--amber);line-height:1.5}
+
+/* Bottom glow bar */
+.glow-bar{position:fixed;bottom:0;left:var(--sw);right:0;height:2px;z-index:50;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,.5),rgba(0,255,157,.5),rgba(179,71,255,.5),transparent);
+  animation:glowScan 5s linear infinite;background-size:200% 100%}
+@keyframes glowScan{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+@media(max-width:1100px){.kpi-row{grid-template-columns:repeat(3,1fr)}
+  .chart-row{grid-template-columns:1fr 1fr}.chart-row .glass-panel:last-child{display:none}
+  .bottom-row{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);z-index:100;transition:.3s}
+  .sidebar.open{transform:translateX(0)}
+  .sb-overlay.open{display:block}
+  .hbg{display:flex} --sw:0px;
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .chart-row{grid-template-columns:1fr}
+  .bottom-row{grid-template-columns:1fr}
+  .scroll-area{padding:12px}
+  .glow-bar{left:0}
+  .cowSvg{display:none}}
+@media print{
+  .sidebar,.topbar,.ctrlbar,.holbar,.glow-bar,#milkCanvas,#cowSvg,.hbg{display:none!important}
+  body{background:white;color:#111;overflow:auto}
+  .main{height:auto;overflow:visible}.scroll-area{overflow:visible;max-height:none}
+  .kc,.glass-panel,.table-panel,.line-panel{background:white;border:1px solid #ccc;box-shadow:none}
+  .kc-val,.kc-label,.dt th,.dt td{color:#111!important}}
+</style>
+</head>
+<body>
+
+<!-- BG layers -->
+<div id="bgLayer"></div>
+<div id="gridBg"></div>
+<canvas id="milkCanvas" width="1920" height="945"></canvas>
+<svg id="cowSvg" viewBox="0 0 500 340" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="280" cy="200" rx="170" ry="105" fill="white"></ellipse>
+  <ellipse cx="95" cy="165" rx="80" ry="68" fill="white"></ellipse>
+  <ellipse cx="45" cy="195" rx="42" ry="30" fill="white"></ellipse>
+  <ellipse cx="32" cy="200" rx="7" ry="5" fill="#333"></ellipse>
+  <ellipse cx="58" cy="200" rx="7" ry="5" fill="#333"></ellipse>
+  <circle cx="82" cy="148" r="11" fill="#333"></circle>
+  <circle cx="86" cy="144" r="4" fill="white"></circle>
+  <path d="M72 140 Q68 132 72 126" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"></path>
+  <path d="M78 137 Q76 128 80 123" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"></path>
+  <ellipse cx="162" cy="118" rx="28" ry="16" fill="white"></ellipse>
+  <ellipse cx="162" cy="118" rx="18" ry="10" fill="#eee"></ellipse>
+  <path d="M135 105 Q128 70 148 55" stroke="white" stroke-width="8" stroke-linecap="round" fill="none"></path>
+  <path d="M165 100 Q178 65 168 50" stroke="white" stroke-width="8" stroke-linecap="round" fill="none"></path>
+  <path d="M150 185 Q170 210 195 205" stroke="white" stroke-width="30" stroke-linecap="round" fill="none"></path>
+  <rect x="180" y="285" width="36" height="65" rx="14" fill="white"></rect>
+  <rect x="240" y="285" width="36" height="65" rx="14" fill="white"></rect>
+  <rect x="330" y="285" width="36" height="65" rx="14" fill="white"></rect>
+  <rect x="390" y="285" width="36" height="65" rx="14" fill="white"></rect>
+  <path d="M445 190 Q490 140 470 90 Q460 60 480 50" stroke="white" stroke-width="10" stroke-linecap="round" fill="none"></path>
+  <ellipse cx="295" cy="308" rx="55" ry="28" fill="white"></ellipse>
+  <rect x="262" y="328" width="12" height="20" rx="6" fill="white"></rect>
+  <rect x="283" y="330" width="12" height="18" rx="6" fill="white"></rect>
+  <rect x="305" y="330" width="12" height="18" rx="6" fill="white"></rect>
+  <rect x="326" y="328" width="12" height="20" rx="6" fill="white"></rect>
+  <ellipse cx="330" cy="185" rx="50" ry="38" fill="#ccc" opacity="0.4"></ellipse>
+  <ellipse cx="230" cy="230" rx="35" ry="28" fill="#ccc" opacity="0.4"></ellipse>
+  <ellipse cx="390" cy="210" rx="28" ry="22" fill="#ccc" opacity="0.3"></ellipse>
+</svg>
+
+<div class="sb-overlay" id="sbOverlay" onclick="closeSb()"></div>
+<div class="glow-bar"></div>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <!-- Neon cow SVG icon -->
+    <svg class="sb-cow" viewBox="0 0 80 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="42" cy="34" rx="26" ry="16" fill="rgba(0,212,255,.22)" stroke="rgba(0,212,255,.75)" stroke-width="1.5"></ellipse>
+      <ellipse cx="16" cy="28" rx="12" ry="10" fill="rgba(0,212,255,.18)" stroke="rgba(0,212,255,.75)" stroke-width="1.5"></ellipse>
+      <ellipse cx="8" cy="32" rx="6" ry="4" fill="rgba(0,212,255,.12)" stroke="rgba(0,212,255,.5)" stroke-width="1"></ellipse>
+      <circle cx="14" cy="25" r="1.5" fill="rgba(0,212,255,.9)"></circle>
+      <path d="M18 19 L22 10 M24 18 L26 9" stroke="rgba(0,212,255,.75)" stroke-width="1.5" stroke-linecap="round"></path>
+      <ellipse cx="26" cy="21" rx="4" ry="2.5" fill="rgba(0,212,255,.18)" stroke="rgba(0,212,255,.6)" stroke-width="1"></ellipse>
+      <rect x="26" y="48" width="5" height="10" rx="2" fill="rgba(0,212,255,.28)" stroke="rgba(0,212,255,.6)" stroke-width="1"></rect>
+      <rect x="36" y="48" width="5" height="10" rx="2" fill="rgba(0,212,255,.28)" stroke="rgba(0,212,255,.6)" stroke-width="1"></rect>
+      <rect x="48" y="48" width="5" height="10" rx="2" fill="rgba(0,212,255,.28)" stroke="rgba(0,212,255,.6)" stroke-width="1"></rect>
+      <rect x="58" y="48" width="5" height="10" rx="2" fill="rgba(0,212,255,.28)" stroke="rgba(0,212,255,.6)" stroke-width="1"></rect>
+      <path d="M68 30 Q76 22 72 14" stroke="rgba(0,212,255,.6)" stroke-width="1.5" stroke-linecap="round" fill="none"></path>
+      <ellipse cx="42" cy="51" rx="8" ry="4" fill="rgba(255,150,180,.28)" stroke="rgba(255,150,180,.5)" stroke-width="1"></ellipse>
+      <ellipse cx="50" cy="30" rx="7" ry="5" fill="rgba(0,212,255,.1)" stroke="rgba(0,212,255,.28)" stroke-width="0.8"></ellipse>
+      <ellipse cx="35" cy="38" rx="5" ry="4" fill="rgba(0,212,255,.1)" stroke="rgba(0,212,255,.28)" stroke-width="0.8"></ellipse>
+    </svg>
+    <div class="sb-title">TC Analytics</div>
+    <div class="sb-sub">🥛 Dairy Transport · Bajju MCC</div>
+  </div>
+
+  <!-- Author Card — Ravi Bishnoi -->
+  <div class="sb-author">
+    <div class="sb-auth-name">✦ Ravi Bishnoi</div>
+    <div class="sb-auth-role">Data Operations Manager</div>
+    <div class="sb-auth-org">URSDUS Bajju MCC · Rajasthan</div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section">Months</div>
+    <button class="sb-item act" id="tab-may" onclick="switchM(&#39;may&#39;)">
+      <span class="sb-dot"></span>May 2026<span class="sb-badge">31d</span>
+    </button>
+    <button class="sb-item" id="tab-jun" onclick="switchM(&#39;jun&#39;)">
+      <span class="sb-dot"></span>June 2026<span class="sb-badge">30d</span>
+    </button>
+    <button class="sb-item" id="tab-jul" onclick="switchM(&#39;jul&#39;)">
+      <span class="sb-dot"></span>July 2026<span class="sb-badge">31d</span>
+    </button>
+    <div class="sb-section" style="margin-top:16px">Analysis</div>
+    <button class="sb-item act-p" id="tab-compare" onclick="switchM(&#39;compare&#39;)">
+      <span class="sb-dot"></span>Monthly Compare
+    </button>
+    <div class="sb-section" style="margin-top:16px">Tools</div>
+    <button class="sb-item act-a" onclick="openModal()">
+      <span class="sb-dot"></span>🌙 Holiday Manager
+    </button>
+  </nav>
+
+  <div class="sb-footer">
+    <span class="ver-badge">v3.0 AI</span>
+    <div style="font-size:.58rem;color:var(--tm);margin-top:6px">Route TC Calculator</div>
+  </div>
+</aside>
+
+<!-- ══════════ MAIN ══════════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="hbg" onclick="openSb()"><span></span><span></span><span></span></button>
+    <div class="tb-title">TC Analytics</div>
+    <div class="tb-div"></div>
+    <div class="tb-month" id="topMonth">May 2026</div>
+    <div class="tb-right">
+      <div class="tb-author">✦ RAVI BISHNOI</div>
+      <div class="live-ind"><div class="live-dot"></div>LIVE</div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="ctrlbar" id="ctrlbar">
+    <div class="day-grp">
+      <button class="day-btn" id="btn15" onclick="setDays(15)">15 Din</button>
+      <button class="day-btn" id="btn30" onclick="setDays(30)">30 Din</button>
+    </div>
+    <input type="number" class="inp-days" id="custDays" min="1" max="31" placeholder="Custom…" oninput="setCustom(this.value)">
+    <button class="btn-n g" onclick="addRoute()">⊕ Route Jodo</button>
+    <button class="btn-n p" onclick="document.getElementById('pdfUploadInput').click()">📄 PDF Upload</button>
+    <input type="file" id="pdfUploadInput" accept=".pdf" style="display:none" onchange="handlePDFUpload(this)">
+
+    <button class="btn-n a" onclick="exportExcel()">↓ Excel</button>
+    <button class="btn-n r" onclick="exportPDF()">⎙ PDF</button>
+    <button class="btn-n" onclick="window.print()">🖨 Print</button>
+    <button class="btn-n r" onclick="resetAllData()" title="Sab data reset karein" style="margin-left:auto">↺ Reset</button>
+    <span id="lastSavedLabel" style="font-size:.6rem;color:var(--tm);letter-spacing:.04em;white-space:nowrap">Last saved: 13/5 11:15</span>
+  </div>
+
+  <!-- HOLIDAY BAR HIDDEN -->
+  <div class="holbar" id="holbar" style="display:none!important">
+    <span class="hl-lbl">🌙 Chuttiyan:</span>
+    <span id="holList"></span>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area">
+
+    <!-- ── MAIN SECTION ── -->
+    <div id="mainSec">
+      <!-- KPI Row -->
+      <div class="kpi-row" id="kpiRow">
+        <div class="kc kc-b" style="animation-delay:.0s">
+          <span class="kc-icon">🚛</span>
+          <div class="kc-label">Kul Routes</div>
+          <div class="kc-val" id="k-routes">23</div>
+          <div class="kc-delta" id="k-rdelta">23 active routes</div>
+        </div>
+        <div class="kc kc-b" style="animation-delay:.05s">
+          <span class="kc-icon">🛣️</span>
+          <div class="kc-label">Kul KM</div>
+          <div class="kc-val" id="k-km">75,114</div>
+          <div class="kc-delta">Total distance</div>
+        </div>
+        <div class="kc kc-g" style="animation-delay:.1s">
+          <span class="kc-icon">🥛</span>
+          <div class="kc-label">Kul Doodh (L)</div>
+          <div class="kc-val" id="k-milk">3,86,890</div>
+          <div class="kc-delta">Total collection</div>
+        </div>
+        <div class="kc kc-a" style="animation-delay:.15s">
+          <span class="kc-icon">💰</span>
+          <div class="kc-label">Kul TC (₹)</div>
+          <div class="kc-val" id="k-tc">₹8,86,646.17</div>
+          <div class="kc-delta">Transport cost</div>
+        </div>
+        <div class="kc kc-r" style="animation-delay:.2s">
+          <span class="kc-icon">🐄</span>
+          <div class="kc-label">Avg Cost/Ltr</div>
+          <div class="kc-val" id="k-cpl">₹2.2917</div>
+          <div class="kc-delta">Per litre rate</div>
+        </div>
+        <div class="kc kc-p" style="animation-delay:.25s">
+          <span class="kc-icon">🌙</span>
+          <div class="kc-label">Chutti Din</div>
+          <div class="kc-val" id="k-hol">2</div>
+          <div class="kc-delta" id="k-htype">1 full · 1 half day</div>
+        </div>
+      </div>
+
+      <!-- CHART ROW -->
+      <div class="chart-row">
+        <!-- Bar Chart -->
+        <div class="glass-panel" style="animation-delay:.15s">
+          <div class="gp-head">
+            <div class="gp-title">Route Wise TC</div>
+            <div class="gp-sub" id="barSub">23 Routes</div>
+          </div>
+          <div class="bar-legend">
+            <div class="bl-item"><div class="bl-sq" style="background:#00d4ff"></div>TC Amount (₹)</div>
+            <div class="bl-item"><div class="bl-sq" style="background:#00ff9d"></div>Doodh (L)</div>
+          </div>
+          <div class="chart-wrap"><canvas id="barChart" style="box-sizing: border-box; display: block; height: 161px; width: 684px;" width="684" height="161"></canvas></div>
+        </div>
+        <!-- Donut Chart -->
+        <div class="glass-panel purple-panel" style="animation-delay:.2s">
+          <div class="gp-head">
+            <div class="gp-title">TC Distribution</div>
+            <div class="gp-sub">Route %</div>
+          </div>
+          <div class="chart-wrap"><canvas id="donutChart" style="box-sizing: border-box; display: block; height: 161px; width: 416px;" width="416" height="161"></canvas></div>
+          <div class="donut-legend" id="donutLegend">
+    <div class="dl-item">
+      <div class="dl-dot" style="background:#00d4ff"></div>
+      <span>R53</span>
+      <span class="dl-pct" style="color:#00d4ff">₹55,215</span>
+    </div>
+    <div class="dl-item">
+      <div class="dl-dot" style="background:#b347ff"></div>
+      <span>R81</span>
+      <span class="dl-pct" style="color:#b347ff">₹53,618</span>
+    </div>
+    <div class="dl-item">
+      <div class="dl-dot" style="background:#00ff9d"></div>
+      <span>R82</span>
+      <span class="dl-pct" style="color:#00ff9d">₹51,254</span>
+    </div>
+    <div class="dl-item">
+      <div class="dl-dot" style="background:#ffaa00"></div>
+      <span>R88</span>
+      <span class="dl-pct" style="color:#ffaa00">₹47,812</span>
+    </div>
+    <div class="dl-item">
+      <div class="dl-dot" style="background:#ff4d6d"></div>
+      <span>R52</span>
+      <span class="dl-pct" style="color:#ff4d6d">₹47,293</span>
+    </div></div>
+        </div>
+        <!-- Avg Cost/Ltr Bar -->
+        <div class="glass-panel green-panel" style="animation-delay:.25s">
+          <div class="gp-head">
+            <div class="gp-title">Cost Per Ltr</div>
+            <div class="gp-sub">Route wise (₹/L)</div>
+          </div>
+          <div class="chart-wrap"><canvas id="cplChart" style="box-sizing: border-box; display: block; height: 161px; width: 416px;" width="416" height="161"></canvas></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM ROW -->
+      <div class="bottom-row">
+        <!-- Data Table -->
+        <div class="table-panel">
+          <div class="tp-head">
+            <div class="tp-title">Route Data Table</div>
+            <div class="tp-info" id="tblInfo">12 Days</div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="dt" id="mainTbl">
+              <thead><tr>
+                <th>#</th><th>Route</th>
+                <th>Fix KM<br>Subah</th><th>Fix KM<br>Shaam</th>
+                <th>Rate/KM</th><th>Days</th>
+                <th style="background:rgba(0,212,255,.08);color:#7ee8ff">Morning<br>Rounds</th>
+                <th style="background:rgba(179,71,255,.08);color:#d4aaff">Evening<br>Rounds</th>
+                <th id="tkmH">Total KM<br><small style="font-size:.58rem;opacity:.6">M×R+E×R</small></th>
+                <th>Doodh (L)</th>
+                <th>Amount (₹)</th><th>₹/Ltr</th><th>×</th>
+              </tr></thead>
+              <tbody id="tblBody"><tr>
+      <td style="color:var(--tm);font-size:.68rem">1</td>
+      <td><span class="rbadge">43</span><br>
+        <input value="43" onchange="updS(1,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="112" onchange="updF(1,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="90" onchange="updF(1,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.05" step="0.01" onchange="updF(1,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="2334" onchange="updF(1,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(1)">⚡ 2,132</button></td>
+      <td><input type="number" value="8669" onchange="updF(1,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹28,124.70</span></td>
+      <td><span class="cpl-v">₹3.2443</span></td>
+      <td><button class="del-btn" onclick="delRoute(1)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">2</td>
+      <td><span class="rbadge">47</span><br>
+        <input value="47" onchange="updS(2,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="121" onchange="updF(2,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="110" onchange="updF(2,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.01" step="0.01" onchange="updF(2,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="2662" onchange="updF(2,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(2)">⚡ 2,431</button></td>
+      <td><input type="number" value="11057" onchange="updF(2,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹31,970.62</span></td>
+      <td><span class="cpl-v">₹2.8914</span></td>
+      <td><button class="del-btn" onclick="delRoute(2)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">3</td>
+      <td><span class="rbadge">48</span><br>
+        <input value="48" onchange="updS(3,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="155" onchange="updF(3,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="145" onchange="updF(3,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.04" step="0.01" onchange="updF(3,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3455" onchange="updF(3,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(3)">⚡ 3,155</button></td>
+      <td><input type="number" value="19421" onchange="updF(3,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹41,598.20</span></td>
+      <td><span class="cpl-v">₹2.1419</span></td>
+      <td><button class="del-btn" onclick="delRoute(3)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">4</td>
+      <td><span class="rbadge">51</span><br>
+        <input value="51" onchange="updS(4,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="125" onchange="updF(4,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="105" onchange="updF(4,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.04" step="0.01" onchange="updF(4,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="2655" onchange="updF(4,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(4)">⚡ 2,425</button></td>
+      <td><input type="number" value="10837" onchange="updF(4,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹31,966.20</span></td>
+      <td><span class="cpl-v">₹2.9497</span></td>
+      <td><button class="del-btn" onclick="delRoute(4)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">5</td>
+      <td><span class="rbadge">52</span><br>
+        <input value="52" onchange="updS(5,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="175" onchange="updF(5,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="165" onchange="updF(5,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.08" step="0.01" onchange="updF(5,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3915" onchange="updF(5,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(5)">⚡ 3,575</button></td>
+      <td><input type="number" value="10833" onchange="updF(5,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹47,293.20</span></td>
+      <td><span class="cpl-v">₹4.3657</span></td>
+      <td><button class="del-btn" onclick="delRoute(5)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">6</td>
+      <td><span class="rbadge">53</span><br>
+        <input value="53" onchange="updS(6,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="208" onchange="updF(6,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="190" onchange="updF(6,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.04" step="0.01" onchange="updF(6,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="4586" onchange="updF(6,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(6)">⚡ 4,188</button></td>
+      <td><input type="number" value="25295" onchange="updF(6,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹55,215.44</span></td>
+      <td><span class="cpl-v">₹2.1829</span></td>
+      <td><button class="del-btn" onclick="delRoute(6)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">7</td>
+      <td><span class="rbadge">58</span><br>
+        <input value="58" onchange="updS(7,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="140" onchange="updF(7,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="140" onchange="updF(7,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.1" step="0.01" onchange="updF(7,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3220" onchange="updF(7,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(7)">⚡ 2,940</button></td>
+      <td><input type="number" value="24380" onchange="updF(7,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹38,962.00</span></td>
+      <td><span class="cpl-v">₹1.5981</span></td>
+      <td><button class="del-btn" onclick="delRoute(7)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">8</td>
+      <td><span class="rbadge">62</span><br>
+        <input value="62" onchange="updS(8,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="173" onchange="updF(8,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="161" onchange="updF(8,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.17" step="0.01" onchange="updF(8,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3847" onchange="updF(8,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(8)">⚡ 3,513</button></td>
+      <td><input type="number" value="20645" onchange="updF(8,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹46,817.99</span></td>
+      <td><span class="cpl-v">₹2.2678</span></td>
+      <td><button class="del-btn" onclick="delRoute(8)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">9</td>
+      <td><span class="rbadge">63</span><br>
+        <input value="63" onchange="updS(9,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="137" onchange="updF(9,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="115" onchange="updF(9,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.21" step="0.01" onchange="updF(9,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="2909" onchange="updF(9,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(9)">⚡ 2,657</button></td>
+      <td><input type="number" value="18311" onchange="updF(9,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹35,518.89</span></td>
+      <td><span class="cpl-v">₹1.9398</span></td>
+      <td><button class="del-btn" onclick="delRoute(9)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">10</td>
+      <td><span class="rbadge">64</span><br>
+        <input value="64" onchange="updS(10,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="" onchange="updF(10,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="" onchange="updF(10,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="" step="0.01" onchange="updF(10,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="" onchange="updF(10,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(10)">⚡ 0</button></td>
+      <td><input type="number" value="51965" onchange="updF(10,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">—</span></td>
+      <td><span class="cpl-v">—</span></td>
+      <td><button class="del-btn" onclick="delRoute(10)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">11</td>
+      <td><span class="rbadge">67</span><br>
+        <input value="67" onchange="updS(11,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="135" onchange="updF(11,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="125" onchange="updF(11,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.5" step="0.01" onchange="updF(11,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="2995" onchange="updF(11,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(11)">⚡ 2,735</button></td>
+      <td><input type="number" value="15409" onchange="updF(11,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹37,437.50</span></td>
+      <td><span class="cpl-v">₹2.4296</span></td>
+      <td><button class="del-btn" onclick="delRoute(11)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">12</td>
+      <td><span class="rbadge">81</span><br>
+        <input value="81" onchange="updS(12,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="223" onchange="updF(12,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="190" onchange="updF(12,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="11.25" step="0.01" onchange="updF(12,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="4766" onchange="updF(12,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(12)">⚡ 4,353</button></td>
+      <td><input type="number" value="11612" onchange="updF(12,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹53,617.50</span></td>
+      <td><span class="cpl-v">₹4.6174</span></td>
+      <td><button class="del-btn" onclick="delRoute(12)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">13</td>
+      <td><span class="rbadge">82</span><br>
+        <input value="82" onchange="updS(13,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="177" onchange="updF(13,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="177" onchange="updF(13,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.59" step="0.01" onchange="updF(13,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="4071" onchange="updF(13,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(13)">⚡ 3,717</button></td>
+      <td><input type="number" value="16562" onchange="updF(13,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹51,253.89</span></td>
+      <td><span class="cpl-v">₹3.0947</span></td>
+      <td><button class="del-btn" onclick="delRoute(13)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">14</td>
+      <td><span class="rbadge">83</span><br>
+        <input value="83" onchange="updS(14,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="130" onchange="updF(14,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="130" onchange="updF(14,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.01" step="0.01" onchange="updF(14,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="2990" onchange="updF(14,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(14)">⚡ 2,730</button></td>
+      <td><input type="number" value="14362" onchange="updF(14,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹35,909.90</span></td>
+      <td><span class="cpl-v">₹2.5003</span></td>
+      <td><button class="del-btn" onclick="delRoute(14)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">15</td>
+      <td><span class="rbadge">84</span><br>
+        <input value="84" onchange="updS(15,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="150" onchange="updF(15,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="142" onchange="updF(15,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="11.21" step="0.01" onchange="updF(15,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3362" onchange="updF(15,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(15)">⚡ 3,070</button></td>
+      <td><input type="number" value="12694" onchange="updF(15,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹37,688.02</span></td>
+      <td><span class="cpl-v">₹2.9690</span></td>
+      <td><button class="del-btn" onclick="delRoute(15)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">16</td>
+      <td><span class="rbadge">85</span><br>
+        <input value="85" onchange="updS(16,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="150" onchange="updF(16,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="140" onchange="updF(16,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.05" step="0.01" onchange="updF(16,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3340" onchange="updF(16,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(16)">⚡ 3,050</button></td>
+      <td><input type="number" value="24562" onchange="updF(16,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹40,247.00</span></td>
+      <td><span class="cpl-v">₹1.6386</span></td>
+      <td><button class="del-btn" onclick="delRoute(16)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">17</td>
+      <td><span class="rbadge">87</span><br>
+        <input value="87" onchange="updS(17,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="133" onchange="updF(17,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="125" onchange="updF(17,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="11.9" step="0.01" onchange="updF(17,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="2971" onchange="updF(17,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(17)">⚡ 2,713</button></td>
+      <td><input type="number" value="12026" onchange="updF(17,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹35,354.90</span></td>
+      <td><span class="cpl-v">₹2.9399</span></td>
+      <td><button class="del-btn" onclick="delRoute(17)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">18</td>
+      <td><span class="rbadge">88</span><br>
+        <input value="88" onchange="updS(18,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="177" onchange="updF(18,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="160" onchange="updF(18,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.31" step="0.01" onchange="updF(18,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3884" onchange="updF(18,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(18)">⚡ 3,547</button></td>
+      <td><input type="number" value="12712" onchange="updF(18,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹47,812.04</span></td>
+      <td><span class="cpl-v">₹3.7612</span></td>
+      <td><button class="del-btn" onclick="delRoute(18)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">19</td>
+      <td><span class="rbadge">89</span><br>
+        <input value="89" onchange="updS(19,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="150" onchange="updF(19,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="115" onchange="updF(19,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="11.75" step="0.01" onchange="updF(19,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3065" onchange="updF(19,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(19)">⚡ 2,800</button></td>
+      <td><input type="number" value="7807" onchange="updF(19,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹36,013.75</span></td>
+      <td><span class="cpl-v">₹4.6130</span></td>
+      <td><button class="del-btn" onclick="delRoute(19)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">20</td>
+      <td><span class="rbadge">90</span><br>
+        <input value="90" onchange="updS(20,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="140" onchange="updF(20,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="130" onchange="updF(20,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="11.31" step="0.01" onchange="updF(20,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3110" onchange="updF(20,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(20)">⚡ 2,840</button></td>
+      <td><input type="number" value="15383" onchange="updF(20,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹35,174.10</span></td>
+      <td><span class="cpl-v">₹2.2866</span></td>
+      <td><button class="del-btn" onclick="delRoute(20)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">21</td>
+      <td><span class="rbadge">91</span><br>
+        <input value="91" onchange="updS(21,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="175" onchange="updF(21,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="160" onchange="updF(21,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="8.88" step="0.01" onchange="updF(21,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3860" onchange="updF(21,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(21)">⚡ 3,525</button></td>
+      <td><input type="number" value="13321" onchange="updF(21,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹34,276.80</span></td>
+      <td><span class="cpl-v">₹2.5731</span></td>
+      <td><button class="del-btn" onclick="delRoute(21)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">22</td>
+      <td><span class="rbadge">93</span><br>
+        <input value="93" onchange="updS(22,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="141" onchange="updF(22,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="139" onchange="updF(22,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="11.65" step="0.01" onchange="updF(22,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3221" onchange="updF(22,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(22)">⚡ 2,941</button></td>
+      <td><input type="number" value="7991" onchange="updF(22,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹37,524.65</span></td>
+      <td><span class="cpl-v">₹4.6959</span></td>
+      <td><button class="del-btn" onclick="delRoute(22)">✕</button></td></tr><tr>
+      <td style="color:var(--tm);font-size:.68rem">23</td>
+      <td><span class="rbadge">98</span><br>
+        <input value="98" onchange="updS(23,&#39;rno&#39;,this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="178" onchange="updF(23,&#39;mkm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="160" onchange="updF(23,&#39;ekm&#39;,this.value)" placeholder="KM"></td>
+      <td><input type="number" value="12.03" step="0.01" onchange="updF(23,&#39;rate&#39;,this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp">12</span></td>
+      <td><input type="number" value="3896" onchange="updF(23,&#39;tkm&#39;,this.value)" style="color:var(--green)" placeholder="Total KM">
+          <button class="auto-btn" onclick="autoFill(23)">⚡ 3,558</button></td>
+      <td><input type="number" value="21036" onchange="updF(23,&#39;tl&#39;,this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">₹46,868.88</span></td>
+      <td><span class="cpl-v">₹2.2280</span></td>
+      <td><button class="del-btn" onclick="delRoute(23)">✕</button></td></tr></tbody>
+              <tfoot><tr>
+                <td colspan="2">TOTAL</td>
+                <td id="f-mkm">3,405</td><td id="f-ekm">3,114</td>
+                <td></td><td></td>
+                <td id="f-mrd" style="color:#7ee8ff;font-family:'Orbitron',sans-serif;font-size:.6rem">—</td>
+                <td id="f-erd" style="color:#d4aaff;font-family:'Orbitron',sans-serif;font-size:.6rem">—</td>
+                <td id="f-tkm">75,114</td><td id="f-tl">3,86,890</td>
+                <td class="tc-amt" id="f-ta">₹8,86,646.17</td>
+                <td class="cpl-v" id="f-cpl">₹2.2917</td><td></td>
+              </tr></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Line Chart -->
+        <div class="line-panel">
+          <div class="gp-head" style="padding:12px 16px 0">
+            <div class="gp-title" style="color:var(--purple)">
+              <span style="width:3px;height:14px;background:var(--purple);border-radius:2px;box-shadow:0 0 7px var(--purple);display:inline-block"></span>
+              Monthly TC Trend
+            </div>
+            <div class="gp-sub">May · Jun · Jul</div>
+          </div>
+          <div class="line-chart-wrap"><canvas id="lineChart" style="box-sizing: border-box; display: block; height: 316px; width: 645px;" width="645" height="316"></canvas></div>
+        </div>
+      </div>
+    </div><!-- /mainSec -->
+
+    <!-- ── COMPARE SECTION ── -->
+    <div id="cmpSec" class="hidden">
+      <div class="compare-full">
+        <div class="cf-head">
+          <div class="cf-title">Monthly TC Comparison — Route Wise</div>
+        </div>
+        <div style="overflow-x:auto;padding:4px 0">
+          <table class="cmp" id="cmpTbl">
+            <thead><tr id="cmpHead"></tr></thead>
+            <tbody id="cmpBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /scroll-area -->
+</div><!-- /main -->
+
+<!-- ══════════ HOLIDAY MODAL ══════════ -->
+<div class="modal-bg" id="holModal">
+  <div class="modal-box">
+    <div class="m-head">
+      <div class="m-title">🌙 HOLIDAY MANAGER</div>
+      <button class="m-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="m-tabs">
+        <button class="m-tab act" id="hm-may" onclick="hmTab(&#39;may&#39;)">May 2026</button>
+        <button class="m-tab" id="hm-jun" onclick="hmTab(&#39;jun&#39;)">June 2026</button>
+        <button class="m-tab" id="hm-jul" onclick="hmTab(&#39;jul&#39;)">July 2026</button>
+      </div>
+      <div class="hol-form">
+        <div class="hol-form-title">+ Nayi Chutti Jodo</div>
+        <div class="hol-grid">
+          <div><label class="hol-lbl">Din</label><input type="number" class="h-inp" id="hm-day" min="1" max="31" placeholder="1-31"></div>
+          <div><label class="hol-lbl">Type</label>
+            <select class="h-sel" id="hm-type">
+              <option value="purnima">🌕 Purnima (Shaam Off)</option>
+              <option value="amavasya">🌑 Amavasya (Full Day Off)</option>
+            </select>
+          </div>
+          <div><label class="hol-lbl">Note</label><input type="text" class="h-inp" id="hm-note" placeholder="Optional…"></div>
+          <div><button class="add-btn" onclick="addHol()">+ Add</button></div>
+        </div>
+      </div>
+      <div class="hol-list-title">Is Mahine Ki Chuttiyan</div>
+      <div id="hm-list"></div>
+      <div class="hol-info-box">
+        <b>📌 Rules:</b><br>
+        🌕 <b>Purnima</b> = Sirf Shaam ki trip band (Evening Off — sirf ek trip miss)<br>
+        🌑 <b>Amavasya</b> = Subah aur Shaam dono band (Full Day Off — dono trips miss)
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   DATA
+════════════════════════════════════════ */
+const MONTHS={
+  may:{label:'May 2026',days:31,def:11},
+  jun:{label:'June 2026',days:30,def:30},
+  jul:{label:'July 2026',days:31,def:30}
+};
+
+const HOLIDAYS={
+  may:[
+    {day:1, type:'purnima', label:'1 May - Purnima (Evening Off)'}
+  ],
+  jun:[
+    {day:11,type:'amavasya',label:'11 Jun - Amavasya (Full Day Off)'},
+    {day:26,type:'purnima', label:'26 Jun - Purnima (Evening Off)'}
+  ],
+  jul:[
+    {day:10,type:'amavasya',label:'10 Jul - Amavasya (Full Day Off)'},
+    {day:25,type:'purnima', label:'25 Jul - Purnima (Evening Off)'}
+  ]
+};
+
+const BASE=[
+  {rno:'43', mkm:112,ekm:90, rate:12.05},
+  {rno:'47', mkm:121,ekm:110,rate:12.01},
+  {rno:'48', mkm:155,ekm:145,rate:12.04},
+  {rno:'51', mkm:125,ekm:105,rate:12.04},
+  {rno:'52', mkm:175,ekm:165,rate:12.08},
+  {rno:'53', mkm:208,ekm:190,rate:12.04},
+  {rno:'58', mkm:140,ekm:140,rate:12.10},
+  {rno:'62', mkm:173,ekm:161,rate:12.17},
+  {rno:'63', mkm:137,ekm:115,rate:12.21},
+  {rno:'64', mkm:0,  ekm:0,  rate:0   },
+  {rno:'67', mkm:135,ekm:125,rate:12.50},
+  {rno:'81', mkm:223,ekm:190,rate:11.25},
+  {rno:'82', mkm:177,ekm:177,rate:12.59},
+  {rno:'83', mkm:130,ekm:130,rate:12.01},
+  {rno:'84', mkm:150,ekm:142,rate:11.21},
+  {rno:'85', mkm:150,ekm:140,rate:12.05},
+  {rno:'87', mkm:133,ekm:125,rate:11.90},
+  {rno:'88', mkm:177,ekm:160,rate:12.31},
+  {rno:'89', mkm:150,ekm:115,rate:11.75},
+  {rno:'90', mkm:140,ekm:130,rate:11.31},
+  {rno:'91', mkm:175,ekm:160,rate:8.88},
+  {rno:'93', mkm:141,ekm:139,rate:11.65},
+  {rno:'98', mkm:178,ekm:160,rate:12.03}
+];
+const MAY_ACT={
+  '43':{tkm:2132,tl:7971},'47':{tkm:2431,tl:10150},'48':{tkm:3155,tl:17802},
+  '51':{tkm:2425,tl:9895},'52':{tkm:3575,tl:9890},'53':{tkm:4188,tl:23090},
+  '58':{tkm:2940,tl:22324},'62':{tkm:3513,tl:18942},'63':{tkm:2657,tl:16632},
+  '64':{tkm:0,tl:47274},'67':{tkm:2735,tl:14142},'81':{tkm:4353,tl:10625},
+  '82':{tkm:3717,tl:15221},'83':{tkm:2730,tl:13174},'84':{tkm:3070,tl:11566},
+  '85':{tkm:3050,tl:22422},'87':{tkm:2713,tl:11010},'88':{tkm:3547,tl:11441},
+  '89':{tkm:2800,tl:7112},'90':{tkm:2840,tl:14104},'91':{tkm:3525,tl:12410},
+  '93':{tkm:2941,tl:7292},'98':{tkm:3558,tl:19165}
+};
+
+let curMonth='may', hmMonth='may', nid=1;
+const LS_KEY='tc_dashboard_v3';
+
+/* ── Default state builder ── */
+function buildDefaultState(){
+  let id=1;
+  const s={};
+  ['may','jun','jul'].forEach(m=>{
+    s[m]={days:MONTHS[m].def,routes:BASE.map(b=>{
+      let tkm=0,tl=0;
+      if(m==='may'&&MAY_ACT[b.rno]){tkm=MAY_ACT[b.rno].tkm;tl=MAY_ACT[b.rno].tl}
+      return{id:id++,rno:b.rno,mkm:b.mkm,ekm:b.ekm,rate:b.rate,mr:0,er:0,tkm,tl}
+    })}
+  });
+  nid=id;
+  return s;
+}
+
+/* ── Save to localStorage ── */
+function saveState(){
+  try{
+    const payload={
+      state,
+      holidays:HOLIDAYS,
+      nid,
+      savedAt:new Date().toISOString()
+    };
+    localStorage.setItem(LS_KEY,JSON.stringify(payload));
+    showSaveToast();
+    updateSavedLabel();
+  }catch(e){console.warn('Save failed:',e)}
+}
+
+/* ── Load from localStorage ── */
+function loadState(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw)return buildDefaultState();
+    const p=JSON.parse(raw);
+    // Restore holidays
+    if(p.holidays){
+      Object.assign(HOLIDAYS,p.holidays);
+    }
+    nid=p.nid||100;
+    return p.state||buildDefaultState();
+  }catch(e){
+    console.warn('Load failed, using defaults:',e);
+    return buildDefaultState();
+  }
+}
+
+/* ── Reset all data ── */
+function resetAllData(){
+  if(!confirm('Sab data reset ho jaayega! Confirm karein?'))return;
+  localStorage.removeItem(LS_KEY);
+  // Reset holidays to default
+  HOLIDAYS.may=[
+    {day:1,type:'purnima',label:'1 May - Purnima (Evening Off)'}
+  ];
+  HOLIDAYS.jun=[
+    {day:11,type:'amavasya',label:'11 Jun - Amavasya (Full Day Off)'},
+    {day:26,type:'purnima',label:'26 Jun - Purnima (Evening Off)'}
+  ];
+  HOLIDAYS.jul=[
+    {day:10,type:'amavasya',label:'10 Jul - Amavasya (Full Day Off)'},
+    {day:25,type:'purnima',label:'25 Jul - Purnima (Evening Off)'}
+  ];
+  const fresh=buildDefaultState();
+  Object.assign(state,fresh);
+  render();
+  showToast('🔄 Data reset ho gaya!','var(--red)');
+}
+
+/* ── Toast notification ── */
+let toastTimer=null;
+function showSaveToast(){showToast('💾 Saved!','var(--green)')}
+function showToast(msg,color='var(--green)'){
+  let t=document.getElementById('saveToast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='saveToast';
+    t.style.cssText=`position:fixed;bottom:24px;right:24px;z-index:9999;
+      padding:8px 16px;border-radius:10px;font-family:'Orbitron',sans-serif;
+      font-size:.65rem;font-weight:700;letter-spacing:.08em;
+      border:1px solid;backdrop-filter:blur(14px);
+      transition:all .3s ease;opacity:0;transform:translateY(10px)`;
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;
+  t.style.color=color;
+  t.style.borderColor=color;
+  t.style.background=color.replace(')',',0.12)').replace('var(','rgba(').replace('--green','0,255,157').replace('--red','255,77,109').replace('--blue','0,212,255');
+  t.style.boxShadow=`0 0 18px ${color}44`;
+  t.style.opacity='1';
+  t.style.transform='translateY(0)';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(10px)'},2200);
+}
+
+/* ── Last saved indicator update ── */
+function updateSavedLabel(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw)return;
+    const{savedAt}=JSON.parse(raw);
+    if(!savedAt)return;
+    const d=new Date(savedAt);
+    const label=`${d.getDate()}/${d.getMonth()+1} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+    const el=document.getElementById('lastSavedLabel');
+    if(el)el.textContent='Last saved: '+label;
+  }catch(e){}
+}
+
+/* ── Load state on boot ── */
+const state=loadState();
+
+/* ════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════ */
+function fmt(n,d=0){return Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function holInfo(mkey,days){
+  const h=(HOLIDAYS[mkey]||[]).filter(x=>x.day<=days);
+  return{all:h,am:h.filter(x=>x.type==='amavasya'),pu:h.filter(x=>x.type==='purnima')}
+}
+function effDays(mkey,days){
+  const{am,pu}=holInfo(mkey,days);
+  return{mD:Math.max(0,days-am.length),eD:Math.max(0,days-am.length-pu.length)}
+}
+function autoTKM(mkey,r){
+  const{mD,eD}=effDays(mkey,state[mkey].days);
+  return r.mkm*mD+r.ekm*eD;
+}
+function calcR(r){
+  const ta=r.tkm*r.rate;
+  return{ta,cpl:r.tl>0&&ta>0?ta/r.tl:0}
+}
+
+/* ════════════════════════════════════════
+   SWITCH MONTH
+════════════════════════════════════════ */
+function switchM(m){
+  curMonth=m;
+  document.querySelectorAll('.sb-item').forEach(el=>el.classList.remove('act','act-p','act-a'));
+  const tab=document.getElementById('tab-'+m);
+  if(tab)tab.classList.add(m==='compare'?'act-p':'act');
+  document.getElementById('topMonth').textContent=m==='compare'?'Monthly Compare':MONTHS[m].label;
+  if(m==='compare'){
+    document.getElementById('mainSec').classList.add('hidden');
+    document.getElementById('cmpSec').classList.remove('hidden');
+    document.getElementById('ctrlbar').style.display='none';
+    document.getElementById('holbar').style.display='none';
+    renderCompare();
+  } else {
+    document.getElementById('mainSec').classList.remove('hidden');
+    document.getElementById('cmpSec').classList.add('hidden');
+    document.getElementById('ctrlbar').style.display='flex';
+    document.getElementById('holbar').style.display='flex';
+    document.getElementById('custDays').value='';
+    updDayBtns(state[m].days);
+    render();
+  }
+  closeSb();
+}
+function setDays(d){state[curMonth].days=d;document.getElementById('custDays').value='';updDayBtns(d);render();saveState()}
+function setCustom(v){v=parseInt(v);if(v>0&&v<=31){state[curMonth].days=v;updDayBtns(v);render();saveState()}}
+function updDayBtns(d){
+  document.getElementById('btn15').classList.toggle('act',d===15);
+  document.getElementById('btn30').classList.toggle('act',d===30);
+}
+
+/* ════════════════════════════════════════
+   ROUTE CRUD
+════════════════════════════════════════ */
+function addRoute(){state[curMonth].routes.push({id:nid++,rno:'',mkm:0,ekm:0,rate:0,mr:0,er:0,tkm:0,tl:0});render();saveState()}
+function delRoute(id){state[curMonth].routes=state[curMonth].routes.filter(r=>r.id!==id);render();saveState()}
+function updF(id,f,v){
+  const routes=state[curMonth].routes;
+  const idx=routes.findIndex(r=>r.id===id);
+  const r=routes[idx];
+  if(r){
+    r[f]=parseFloat(v)||0;
+    // Morning round change → Days bhi same ho jata hai (Days = Morning Rounds)
+    if(f==='mr'){
+      // Sabhi neeche wale routes mein bhi mr fill ho
+      for(let i=idx+1;i<routes.length;i++) routes[i].mr=r.mr;
+    }
+    // Evening round change → sabhi neeche wale routes mein bhi er fill ho
+    if(f==='er'){
+      for(let i=idx+1;i<routes.length;i++) routes[i].er=r.er;
+    }
+    // Rounds ya fix km change hone par auto TKM calculate karo (sabhi affected routes ke liye)
+    routes.forEach(rx=>{
+      if((rx.mr||0)>0||(rx.er||0)>0){
+        rx.tkm=(rx.mkm*(rx.mr||0))+(rx.ekm*(rx.er||0));
+      }
+    });
+    render();saveState();
+  }
+}
+function updS(id,f,v){const r=state[curMonth].routes.find(r=>r.id===id);if(r){r[f]=v;render();saveState()}}
+function autoFill(id){const r=state[curMonth].routes.find(r=>r.id===id);if(r){r.tkm=(r.tkm||0)+(r.mkm+r.ekm);render();saveState()}}
+
+/* ════════════════════════════════════════
+   RENDER TABLE + KPI
+════════════════════════════════════════ */
+let barCh=null,donutCh=null,cplCh=null,lineCh=null;
+
+function render(){
+  const m=curMonth; if(m==='compare')return;
+  const st=state[m];
+  const{mD,eD}=effDays(m,st.days);
+  const{all,am,pu}=holInfo(m,st.days);
+
+  // Holiday bar
+  let hhtml='';
+  if(all.length===0) hhtml='<span style="color:var(--tm)">Koi chutti nahi</span>';
+  else all.forEach(h=>{
+    hhtml+=`<span class="hbadge ${h.type==='purnima'?'hbp':'hba'}">${h.type==='purnima'?'🌕':'🌑'} ${h.label}</span> `
+  });
+  document.getElementById('holList').innerHTML=hhtml;
+
+  // Table header
+  document.getElementById('tkmH').innerHTML=`Total KM<br><small style="font-size:.58rem;opacity:.6">M×Rnd + E×Rnd</small>`;
+  document.getElementById('tblInfo').textContent=`${st.days} Days`;
+  document.getElementById('barSub').textContent=`${st.routes.length} Routes`;
+
+  // Table body
+  const tbody=document.getElementById('tblBody'); tbody.innerHTML='';
+  let fmkm=0,fekm=0,ftkm=0,ftl=0,fta=0,fmrd=0,ferd=0;
+  const barRoutes=[],barTC=[],barMilk=[],donutLabels=[],donutVals=[],cplRoutes=[],cplVals=[];
+
+  st.routes.forEach((r,i)=>{
+    // Ensure mr/er exist on old records
+    if(r.mr===undefined)r.mr=0;
+    if(r.er===undefined)r.er=0;
+    const c=calcR(r);
+    fmkm+=r.mkm;fekm+=r.ekm;ftkm+=r.tkm;ftl+=r.tl;fta+=c.ta;
+    fmrd+=r.mr||0; ferd+=r.er||0;
+    const aT=r.mkm+r.ekm;
+    // Show auto-calc preview in round button
+    const calcTkm=(r.mr||0)>0||(r.er||0)>0 ? (r.mkm*(r.mr||0))+(r.ekm*(r.er||0)) : null;
+    const daysDisplay = (r.mr||0)>0 ? r.mr : st.days;
+    const isFirst = i===0;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="color:var(--tm);font-size:.68rem">${i+1}</td>
+      <td><span class="rbadge">${r.rno||'?'}</span><br>
+        <input value="${r.rno}" onchange="updS(${r.id},'rno',this.value)" style="width:44px;margin-top:2px" placeholder="Rno"></td>
+      <td><input type="number" value="${r.mkm||''}" onchange="updF(${r.id},'mkm',this.value)" placeholder="KM"></td>
+      <td><input type="number" value="${r.ekm||''}" onchange="updF(${r.id},'ekm',this.value)" placeholder="KM"></td>
+      <td><input type="number" value="${r.rate||''}" step="0.01" onchange="updF(${r.id},'rate',this.value)" placeholder="Rate"></td>
+      <td><span class="days-disp" style="${(r.mr||0)>0?'color:var(--blue);text-shadow:0 0 8px rgba(0,212,255,.5)':''}">${daysDisplay}</span></td>
+      <td style="background:rgba(0,212,255,.06)"><input type="number" value="${r.mr||''}" onchange="updF(${r.id},'mr',this.value)" style="color:#7ee8ff;border-color:rgba(0,212,255,.3);min-width:48px;font-weight:700" placeholder="${isFirst?'Sabhi ↓':''}" title="${isFirst?'Pehli row mein dalein — sabhi neeche wale routes mein auto-fill hoga':'Morning Rounds — Total KM = Fix KM Subah × Rounds'}"></td>
+      <td style="background:rgba(179,71,255,.06)"><input type="number" value="${r.er||''}" onchange="updF(${r.id},'er',this.value)" style="color:#d4aaff;border-color:rgba(179,71,255,.3);min-width:48px;font-weight:700" placeholder="${isFirst?'Sabhi ↓':''}" title="${isFirst?'Pehli row mein dalein — sabhi neeche wale routes mein auto-fill hoga':'Evening Rounds — Total KM = Fix KM Shaam × Rounds'}"></td>
+      <td><input type="number" value="${r.tkm||''}" onchange="updF(${r.id},'tkm',this.value)" style="color:var(--green)" placeholder="Total KM">
+          ${calcTkm!==null?`<small style="display:block;font-size:.56rem;color:rgba(0,255,157,.65);margin-top:1px">=${fmt(calcTkm)} KM</small>`:`<button class="auto-btn" onclick="autoFill(${r.id})" title="Click to add Fix KM (${r.mkm}M+${r.ekm}E) to Total KM">⚡ +${fmt(aT)}</button>`}</td>
+      <td><input type="number" value="${r.tl||''}" onchange="updF(${r.id},'tl',this.value)" style="color:var(--green)" placeholder="Ltr"></td>
+      <td><span class="tc-amt">${c.ta>0?'₹'+fmt(c.ta,2):'—'}</span></td>
+      <td><span class="cpl-v">${c.cpl>0?'₹'+c.cpl.toFixed(4):'—'}</span></td>
+      <td><button class="del-btn" onclick="delRoute(${r.id})">✕</button></td>`;
+    tbody.appendChild(tr);
+
+    if(r.rno){barRoutes.push('R'+r.rno);barTC.push(Math.round(c.ta));barMilk.push(r.tl)}
+    if(c.ta>0){donutLabels.push('R'+r.rno);donutVals.push(Math.round(c.ta))}
+    if(c.cpl>0){cplRoutes.push('R'+r.rno);cplVals.push(+c.cpl.toFixed(4))}
+  });
+
+  // Footer
+  document.getElementById('f-mkm').textContent=fmt(fmkm);
+  document.getElementById('f-ekm').textContent=fmt(fekm);
+  document.getElementById('f-mrd').textContent=fmrd>0?fmt(fmrd)+'R':'—';
+  document.getElementById('f-erd').textContent=ferd>0?fmt(ferd)+'R':'—';
+  document.getElementById('f-tkm').textContent=fmt(ftkm);
+  document.getElementById('f-tl').textContent=fmt(ftl);
+  document.getElementById('f-ta').textContent='₹'+fmt(fta,2);
+  const gcpl=ftl>0&&fta>0?fta/ftl:0;
+  document.getElementById('f-cpl').textContent='₹'+gcpl.toFixed(4);
+
+  // KPI
+  document.getElementById('k-routes').textContent=st.routes.length;
+  document.getElementById('k-km').textContent=fmt(ftkm);
+  document.getElementById('k-milk').textContent=fmt(ftl);
+  document.getElementById('k-tc').textContent='₹'+fmt(fta,2);
+  document.getElementById('k-cpl').textContent='₹'+gcpl.toFixed(4);
+  document.getElementById('k-hol').textContent=all.length;
+  document.getElementById('k-htype').textContent=all.length>0?`${am.length} full · ${pu.length} half day`:'—';
+  document.getElementById('k-rdelta').textContent=`${st.routes.length} active routes`;
+
+  // Charts
+  renderBarChart(barRoutes,barTC,barMilk);
+  renderDonut(donutLabels,donutVals);
+  renderCPL(cplRoutes,cplVals);
+  renderLine();
+}
+
+/* ════════════════════════════════════════
+   CHARTS
+════════════════════════════════════════ */
+const NEON=['#00d4ff','#b347ff','#00ff9d','#ffaa00','#ff4d6d','#ff6eb4',
+  '#44cfff','#d580ff','#40ffb5','#ffc840','#ff7a90','#ff99cc',
+  '#00aacc','#9933dd','#00cc7a','#cc8800','#cc3355','#cc5599'];
+
+function glassPlugin(){
+  return{id:'glassBg',beforeDraw(chart){
+    const{ctx,chartArea:{left,top,width,height}}=chart;
+    ctx.save();
+    ctx.fillStyle='rgba(0,10,30,0.0)';
+    ctx.fillRect(left,top,width,height);
+    ctx.restore();
+  }};
+}
+
+const CHART_DEFAULTS={
+  color:'rgba(180,210,255,.65)',
+  borderColor:'rgba(0,212,255,.1)',
+  plugins:{legend:{display:false},tooltip:{
+    backgroundColor:'rgba(4,14,34,.92)',
+    borderColor:'rgba(0,212,255,.3)',borderWidth:1,
+    titleColor:'#00d4ff',bodyColor:'#e8f4ff',
+    titleFont:{family:'Orbitron',size:10},
+    bodyFont:{family:'Rajdhani',size:12},
+    padding:10,cornerRadius:8
+  }}
+};
+
+function renderBarChart(labels,tc,milk){
+  const ctx=document.getElementById('barChart').getContext('2d');
+  if(barCh)barCh.destroy();
+  const top5idx=[...tc.map((v,i)=>({v,i}))].sort((a,b)=>b.v-a.v).slice(0,10).map(x=>x.i);
+  const lbl=top5idx.map(i=>labels[i]);
+  const tcD=top5idx.map(i=>tc[i]);
+  const mlD=top5idx.map(i=>milk[i]);
+  barCh=new Chart(ctx,{
+    type:'bar',
+    data:{labels:lbl,datasets:[
+      {label:'TC (₹)',data:tcD,backgroundColor:lbl.map((_,i)=>`hsla(${195+i*8},100%,60%,.55)`),
+       borderColor:lbl.map((_,i)=>`hsla(${195+i*8},100%,70%,.9)`),borderWidth:1.5,borderRadius:6,
+       yAxisID:'y'},
+      {label:'Doodh (L)',data:mlD,backgroundColor:'rgba(0,255,157,.22)',
+       borderColor:'rgba(0,255,157,.7)',borderWidth:1.5,borderRadius:6,type:'bar',yAxisID:'y2'}
+    ]},
+    options:{...CHART_DEFAULTS,responsive:true,maintainAspectRatio:false,
+      interaction:{intersect:false,mode:'index'},
+      scales:{
+        x:{ticks:{color:'rgba(180,210,255,.6)',font:{family:'Rajdhani',size:9}},
+           grid:{color:'rgba(0,212,255,.06)'},border:{color:'rgba(0,212,255,.1)'}},
+        y:{ticks:{color:'rgba(0,212,255,.7)',font:{family:'Orbitron',size:8},
+             callback:v=>'₹'+Math.round(v/1000)+'k'},
+           grid:{color:'rgba(0,212,255,.06)'},border:{color:'rgba(0,212,255,.1)'}},
+        y2:{position:'right',ticks:{color:'rgba(0,255,157,.7)',font:{family:'Orbitron',size:8},
+              callback:v=>Math.round(v/1000)+'k'},
+            grid:{display:false},border:{color:'rgba(0,255,157,.1)'}}
+      }}
+  });
+}
+
+function renderDonut(labels,vals){
+  const ctx=document.getElementById('donutChart').getContext('2d');
+  if(donutCh)donutCh.destroy();
+  const total=vals.reduce((a,b)=>a+b,0);
+  const top6=labels.map((l,i)=>({l,v:vals[i]})).sort((a,b)=>b.v-a.v).slice(0,7);
+  donutCh=new Chart(ctx,{
+    type:'doughnut',
+    data:{labels:top6.map(x=>x.l),datasets:[{
+      data:top6.map(x=>x.v),
+      backgroundColor:top6.map((_,i)=>NEON[i]+'55'),
+      borderColor:top6.map((_,i)=>NEON[i]),
+      borderWidth:2,hoverBorderWidth:3,
+      hoverBackgroundColor:top6.map((_,i)=>NEON[i]+'88')
+    }]},
+    options:{...CHART_DEFAULTS,responsive:true,maintainAspectRatio:false,
+      cutout:'68%',plugins:{...CHART_DEFAULTS.plugins,
+        tooltip:{...CHART_DEFAULTS.plugins.tooltip,
+          callbacks:{label:ctx=>`${ctx.label}: ₹${fmt(ctx.raw,0)} (${((ctx.raw/total)*100).toFixed(1)}%)`}}
+      }}
+  });
+  // Legend
+  const leg=document.getElementById('donutLegend');
+  leg.innerHTML=top6.slice(0,5).map((x,i)=>`
+    <div class="dl-item">
+      <div class="dl-dot" style="background:${NEON[i]}"></div>
+      <span>${x.l}</span>
+      <span class="dl-pct" style="color:${NEON[i]}">₹${fmt(x.v,0)}</span>
+    </div>`).join('');
+}
+
+function renderCPL(labels,vals){
+  const ctx=document.getElementById('cplChart').getContext('2d');
+  if(cplCh)cplCh.destroy();
+  cplCh=new Chart(ctx,{
+    type:'bar',
+    data:{labels,datasets:[{
+      data:vals,
+      backgroundColor:vals.map(v=>v>12?'rgba(255,77,109,.4)':v>11?'rgba(255,170,0,.4)':'rgba(0,255,157,.4)'),
+      borderColor:vals.map(v=>v>12?'#ff4d6d':v>11?'#ffaa00':'#00ff9d'),
+      borderWidth:1.5,borderRadius:4
+    }]},
+    options:{...CHART_DEFAULTS,responsive:true,maintainAspectRatio:false,indexAxis:'y',
+      scales:{
+        x:{ticks:{color:'rgba(180,210,255,.6)',font:{family:'Orbitron',size:8},
+             callback:v=>'₹'+v.toFixed(2)},
+           grid:{color:'rgba(0,212,255,.06)'},min:7,
+           border:{color:'rgba(0,212,255,.1)'}},
+        y:{ticks:{color:'rgba(180,210,255,.65)',font:{family:'Rajdhani',size:9}},
+           grid:{color:'rgba(0,212,255,.06)'},border:{color:'rgba(0,212,255,.1)'}}
+      }}
+  });
+}
+
+function renderLine(){
+  const ctx=document.getElementById('lineChart').getContext('2d');
+  if(lineCh)lineCh.destroy();
+  const mkeys=['may','jun','jul'];
+  const mLabels=['May','Jun','Jul'];
+  // Get top 8 routes by TC in may
+  const st=state['may'];
+  const top8=st.routes.map(r=>({rno:r.rno,ta:calcR(r).ta}))
+    .sort((a,b)=>b.ta-a.ta).slice(0,8).map(x=>x.rno);
+
+  const datasets=top8.map((rno,i)=>({
+    label:'R'+rno,
+    data:mkeys.map(m=>{
+      const r=state[m].routes.find(x=>x.rno===rno);
+      return r?Math.round(calcR(r).ta):0;
+    }),
+    borderColor:NEON[i],
+    backgroundColor:NEON[i]+'18',
+    tension:.4,borderWidth:2,pointRadius:5,
+    pointBackgroundColor:NEON[i],
+    pointBorderColor:'#030a14',pointBorderWidth:2,
+    fill:false
+  }));
+
+  lineCh=new Chart(ctx,{
+    type:'line',
+    data:{labels:mLabels,datasets},
+    options:{...CHART_DEFAULTS,responsive:true,maintainAspectRatio:false,
+      plugins:{...CHART_DEFAULTS.plugins,
+        legend:{display:true,position:'bottom',labels:{
+          color:'rgba(180,210,255,.65)',
+          font:{family:'Rajdhani',size:9},
+          boxWidth:10,padding:8
+        }}
+      },
+      scales:{
+        x:{ticks:{color:'rgba(180,210,255,.65)',font:{family:'Orbitron',size:9}},
+           grid:{color:'rgba(179,71,255,.06)'},border:{color:'rgba(179,71,255,.12)'}},
+        y:{ticks:{color:'rgba(179,71,255,.7)',font:{family:'Orbitron',size:8},
+             callback:v=>'₹'+Math.round(v/1000)+'k'},
+           grid:{color:'rgba(179,71,255,.06)'},border:{color:'rgba(179,71,255,.12)'}}
+      }}
+  });
+}
+
+/* ════════════════════════════════════════
+   COMPARE
+════════════════════════════════════════ */
+function renderCompare(){
+  const mk=['may','jun','jul'],ml={may:'May 2026',jun:'Jun 2026',jul:'Jul 2026'};
+  document.getElementById('cmpHead').innerHTML=
+    `<th>Route</th>`+mk.map(m=>`<th>${ml[m]}<br><small>TC (₹) | ₹/Ltr</small></th>`).join('')+`<th>Best</th>`;
+  const all=state['may'].routes.map(r=>r.rno);
+  const tbody=document.getElementById('cmpBody'); tbody.innerHTML='';
+  let tots={may:{ta:0,tl:0},jun:{ta:0,tl:0},jul:{ta:0,tl:0}};
+  all.forEach(rno=>{
+    const tr=document.createElement('tr');
+    let cells=`<td><span class="rbadge">${rno}</span></td>`;
+    let cpls={};
+    mk.forEach(m=>{
+      const r=state[m].routes.find(x=>x.rno===rno);
+      if(r){const c=calcR(r);cpls[m]=c.cpl;tots[m].ta+=c.ta;tots[m].tl+=r.tl;
+        cells+=`<td>₹${fmt(c.ta,2)}<br><span class="cpl-cmp">${c.cpl>0?'₹'+c.cpl.toFixed(4):'—'}</span></td>`}
+      else{cpls[m]=0;cells+=`<td style="color:var(--tm)">—</td>`}
+    });
+    const valid=Object.entries(cpls).filter(([,v])=>v>0);
+    if(valid.length>0){const b=valid.reduce((a,x)=>a[1]<x[1]?a:x)[0];
+      cells+=`<td><span class="best-lbl">${ml[b]}</span></td>`}
+    else cells+=`<td style="color:var(--tm)">—</td>`;
+    tr.innerHTML=cells; tbody.appendChild(tr);
+  });
+  // Total row
+  const tr=document.createElement('tr');
+  tr.style.background='rgba(0,212,255,.07)';
+  let cells=`<td style="font-family:'Orbitron',sans-serif;font-size:.62rem;color:var(--blue)">TOTAL</td>`;
+  let tcpls={};
+  mk.forEach(m=>{
+    const cpl=tots[m].tl>0&&tots[m].ta>0?tots[m].ta/tots[m].tl:0;
+    tcpls[m]=cpl;
+    cells+=`<td style="font-weight:700">₹${fmt(tots[m].ta,2)}<br><span class="cpl-cmp">${cpl>0?'₹'+cpl.toFixed(4):'—'}</span></td>`
+  });
+  const vt=Object.entries(tcpls).filter(([,v])=>v>0);
+  if(vt.length>0){const b=vt.reduce((a,x)=>a[1]<x[1]?a:x)[0];cells+=`<td><span class="best-lbl">${ml[b]}</span></td>`}
+  else cells+=`<td>—</td>`;
+  tr.innerHTML=cells; tbody.appendChild(tr);
+}
+
+/* ════════════════════════════════════════
+   HOLIDAY MANAGER
+════════════════════════════════════════ */
+function openModal(){
+  hmMonth=curMonth==='compare'?'may':curMonth;
+  hmTab(hmMonth);
+  document.getElementById('holModal').classList.add('open');
+}
+function closeModal(){document.getElementById('holModal').classList.remove('open')}
+document.getElementById('holModal').addEventListener('click',e=>{if(e.target===document.getElementById('holModal'))closeModal()});
+
+function hmTab(m){
+  hmMonth=m;
+  document.querySelectorAll('.m-tab').forEach(t=>t.classList.remove('act'));
+  document.getElementById('hm-'+m).classList.add('act');
+  renderHmList();
+}
+function addHol(){
+  const day=parseInt(document.getElementById('hm-day').value);
+  const type=document.getElementById('hm-type').value;
+  const note=document.getElementById('hm-note').value.trim();
+  const minfo=MONTHS[hmMonth];
+  if(!day||day<1||day>minfo.days){alert(`Din 1 se ${minfo.days} ke beech hona chahiye!`);return}
+  if(HOLIDAYS[hmMonth].find(h=>h.day===day)){alert(`Din ${day} par pehle se chutti hai!`);return}
+  const mn=minfo.label.split(' ')[0];
+  const lbl=`${day} ${mn} - ${type==='purnima'?'Purnima (Evening Off)':'Amavasya (Full Day Off)'}${note?' · '+note:''}`;
+  HOLIDAYS[hmMonth].push({day,type,label:lbl});
+  HOLIDAYS[hmMonth].sort((a,b)=>a.day-b.day);
+  document.getElementById('hm-day').value='';
+  document.getElementById('hm-note').value='';
+  renderHmList();
+  if(curMonth===hmMonth)render();
+  saveState();
+}
+function remHol(m,day){
+  HOLIDAYS[m]=HOLIDAYS[m].filter(h=>h.day!==day);
+  renderHmList();
+  if(curMonth===m)render();
+  saveState();
+}
+function renderHmList(){
+  const hols=HOLIDAYS[hmMonth]||[];
+  const el=document.getElementById('hm-list');
+  if(!hols.length){el.innerHTML='<div style="color:var(--tm);font-size:.76rem;padding:8px 0">Koi chutti nahi</div>';return}
+  el.innerHTML=hols.map(h=>`
+    <div class="hol-li">
+      <span class="hol-day">${h.day}</span>
+      <span class="hol-tag ${h.type==='purnima'?'tag-p':'tag-a'}">${h.type==='purnima'?'🌕 Purnima':'🌑 Amavasya'}</span>
+      <span class="hol-text">${h.label}</span>
+      <button class="hol-del" onclick="remHol('${hmMonth}',${h.day})">✕</button>
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════
+   EXPORT
+════════════════════════════════════════ */
+function exportExcel(){
+  const wb=XLSX.utils.book_new();
+  ['may','jun','jul'].forEach(m=>{
+    const st=state[m];const{mD,eD}=effDays(m,st.days);
+    const rows=[['Route TC Report – '+MONTHS[m].label],[`Total Days: ${st.days}`],[],
+      ['S.No.','Route','Fix KM Subah','Fix KM Shaam','Rate/KM','Morning Rounds','Evening Rounds','Total KM','Doodh (L)','Amount (₹)','Cost/Ltr']];
+    st.routes.forEach((r,i)=>{const c=calcR(r);rows.push([i+1,r.rno,r.mkm,r.ekm,r.rate,r.mr||0,r.er||0,r.tkm,r.tl,c.ta.toFixed(2),c.cpl?c.cpl.toFixed(4):0])});
+    const ftkm=st.routes.reduce((a,r)=>a+r.tkm,0);
+    const ftl=st.routes.reduce((a,r)=>a+r.tl,0);
+    const fta=st.routes.reduce((a,r)=>a+calcR(r).ta,0);
+    rows.push(['','TOTAL','','','','','',ftkm,ftl,fta.toFixed(2),(ftl>0?fta/ftl:0).toFixed(4)]);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),MONTHS[m].label);
+  });
+  XLSX.writeFile(wb,'TC_Report_Ravi_Bishnoi.xlsx');
+}
+
+function exportPDF(){
+  const m=curMonth==='compare'?'may':curMonth;
+  const st=state[m];const{mD,eD}=effDays(m,st.days);
+  const{all}=holInfo(m,st.days);
+  let rows='',ftkm=0,ftl=0,fta=0;
+  st.routes.forEach((r,i)=>{const c=calcR(r);ftkm+=r.tkm;ftl+=r.tl;fta+=c.ta;
+    rows+=`<tr><td>${i+1}</td><td>${r.rno}</td><td>${r.mkm}</td><td>${r.ekm}</td>
+    <td>${r.rate}</td><td style="color:#1a6">R${r.mr||0}</td><td style="color:#617">R${r.er||0}</td><td>${r.tkm}</td><td>${r.tl}</td>
+    <td>₹${fmt(c.ta,2)}</td><td>${c.cpl?'₹'+c.cpl.toFixed(4):'—'}</td></tr>`});
+  const gcpl=ftl>0&&fta>0?(fta/ftl).toFixed(4):'0';
+  const holText=all.map(h=>h.label).join(', ')||'Koi chutti nahi';
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <style>body{font-family:Arial,sans-serif;font-size:11px;margin:20px}
+  h2{text-align:center;color:#1a3a6c;margin:0}h4{text-align:center;color:#555;margin:4px 0 12px}
+  .info{background:#f0f4f8;padding:6px 10px;border-radius:6px;margin-bottom:10px;font-size:10px}
+  .author{text-align:right;font-size:10px;color:#666;margin-bottom:6px}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th{background:#1a3a6c;color:white;padding:6px 4px;text-align:center;font-size:10px}
+  td{padding:5px 4px;text-align:center;border:1px solid #cbd5e1}
+  tr:nth-child(even)td{background:#eef2ff}
+  tfoot td{background:#0f2d5a;color:white;font-weight:700}</style></head><body>
+  <div class="author">Prepared by: <b>Ravi Bishnoi</b> | URSDUS Bajju MCC</div>
+  <h2>🚛 Route Wise Transportation Cost Report</h2>
+  <h4>Uttari Rajasthan Sahakari Dugdh Utpadak Sangh Ltd. — Bajju MCC</h4>
+  <div class="info"><b>Month:</b> ${MONTHS[m].label} &nbsp;|&nbsp;
+    <b>Total Days:</b> ${st.days}</div>
+  <table><thead><tr>
+    <th>#</th><th>Route</th><th>Fix KM Subah</th><th>Fix KM Shaam</th>
+    <th>Rate/KM</th><th>Morning Rounds</th><th>Evening Rounds</th>
+    <th>Total KM</th><th>Doodh (L)</th><th>Amount (₹)</th><th>Cost/Ltr</th>
+  </tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td colspan="2">TOTAL</td><td></td><td></td><td></td><td></td><td></td>
+    <td>${fmt(ftkm)}</td><td>${fmt(ftl)}</td><td>₹${fmt(fta,2)}</td><td>₹${gcpl}</td>
+  </tr></tfoot></table>
+  <script>window.onload=()=>window.print()<\/script></body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();
+}
+
+/* ════════════════════════════════════════
+   SIDEBAR MOBILE
+════════════════════════════════════════ */
+function openSb(){document.getElementById('sidebar').classList.add('open');document.getElementById('sbOverlay').classList.add('open')}
+function closeSb(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOverlay').classList.remove('open')}
+
+/* ════════════════════════════════════════
+   MILK DROP CANVAS
+════════════════════════════════════════ */
+(function(){
+  const cv=document.getElementById('milkCanvas'),ctx=cv.getContext('2d');
+  function resize(){cv.width=innerWidth;cv.height=innerHeight}
+  resize();window.addEventListener('resize',resize);
+  class Drop{
+    reset(init=false){
+      this.x=Math.random()*cv.width;
+      this.y=init?Math.random()*cv.height:-30;
+      this.r=3+Math.random()*8;
+      this.vy=0.35+Math.random()*1.1;
+      this.vx=(Math.random()-.5)*.35;
+      this.a=0.05+Math.random()*.13;
+      this.hue=Math.random()<.65?195:270;
+      this.w=Math.random()*Math.PI*2;
+      this.ws=.01+Math.random()*.02;
+    }
+    constructor(){this.reset(true)}
+    update(){this.y+=this.vy;this.x+=this.vx+Math.sin(this.w)*.28;this.w+=this.ws;
+      if(this.y>cv.height+40)this.reset()}
+    draw(){
+      ctx.save();ctx.globalAlpha=this.a;
+      ctx.beginPath();
+      ctx.moveTo(this.x,this.y-this.r*1.5);
+      ctx.bezierCurveTo(this.x+this.r,this.y-this.r*.4,this.x+this.r,this.y+this.r*.85,this.x,this.y+this.r);
+      ctx.bezierCurveTo(this.x-this.r,this.y+this.r*.85,this.x-this.r,this.y-this.r*.4,this.x,this.y-this.r*1.5);
+      const g=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.r*1.4);
+      g.addColorStop(0,`hsla(${this.hue},100%,88%,1)`);
+      g.addColorStop(1,`hsla(${this.hue},100%,58%,0)`);
+      ctx.fillStyle=g;ctx.fill();
+      ctx.beginPath();ctx.arc(this.x-this.r*.28,this.y-this.r*.38,this.r*.28,0,Math.PI*2);
+      ctx.fillStyle=`hsla(${this.hue},80%,98%,.45)`;ctx.fill();
+      ctx.restore();
+    }
+  }
+  const drops=Array.from({length:30},()=>new Drop());
+  function anim(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    drops.forEach(d=>{d.update();d.draw()});
+    requestAnimationFrame(anim);
+  }
+  anim();
+})();
+
+/* ════════════════════════════════════════
+   PDF UPLOAD + AI PARSING (Claude API)
+════════════════════════════════════════ */
+
+// PDF.js CDN load
+(function loadPDFJS(){
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  s.onload=()=>{
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  };
+  document.head.appendChild(s);
+})();
+
+async function handlePDFUpload(input){
+  const file=input.files[0];
+  if(!file)return;
+  showToast('📄 PDF padha ja raha hai...','var(--blue)');
+  try{
+    // Read PDF as ArrayBuffer
+    const arrayBuffer=await file.arrayBuffer();
+    const uint8=new Uint8Array(arrayBuffer);
+
+    // Extract text using PDF.js
+    const pdf=await pdfjsLib.getDocument({data:uint8}).promise;
+    let fullText='';
+    for(let i=1;i<=pdf.numPages;i++){
+      const page=await pdf.getPage(i);
+      const tc=await page.getTextContent();
+      fullText+=tc.items.map(x=>x.str).join(' ')+'\n';
+    }
+
+    showToast('🤖 Claude AI data nikal raha hai...','var(--purple)');
+
+    // Send to Claude API for parsing
+    const prompt=`You are a data extractor for a transport analytics dashboard.
+From the following PDF text, extract route data. Each route has:
+- Route number (rno): a number like 43, 47, 48 etc.
+- Morning KM (mkm): morning fixed kilometers
+- Evening KM (ekm): evening fixed kilometers
+- Rate per KM (rate): rate in rupees per km
+- Total KM (tkm): total kilometers traveled (if available)
+- Total Liters of milk (tl): total liters collected (if available)
+
+PDF Text:
+${fullText.substring(0,6000)}
+
+Return ONLY a valid JSON array, no explanation, no markdown, no backticks. Format:
+[{"rno":"43","mkm":112,"ekm":90,"rate":12.05,"tkm":2132,"tl":7971}, ...]
+If a field is not found, use 0. Extract as many routes as you can find.`;
+
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+
+    const data=await res.json();
+    const rawText=data.content.map(x=>x.text||'').join('');
+    const clean=rawText.replace(/```json|```/g,'').trim();
+    let routes=[];
+    try{routes=JSON.parse(clean);}catch(e){
+      showToast('⚠️ PDF mein route data nahi mila','var(--red)');
+      input.value='';
+      return;
+    }
+
+    if(!routes.length){
+      showToast('⚠️ Koi route nahi mila PDF mein','var(--amber)');
+      input.value='';
+      return;
+    }
+
+    // Show confirmation dialog
+    const confirm_msg=`PDF se ${routes.length} routes mile:\n`+
+      routes.slice(0,5).map(r=>`Route ${r.rno}: MKM=${r.mkm}, EKM=${r.ekm}, Rate=₹${r.rate}`).join('\n')+
+      (routes.length>5?`\n...aur ${routes.length-5} aur`:'') +
+      '\n\nKya in routes ko current month mein add karein?';
+
+    if(!confirm(confirm_msg)){input.value='';return;}
+
+    // Update or add routes in current month state
+    let added=0, updated=0;
+    routes.forEach(r=>{
+      const existing=state[curMonth].routes.find(x=>String(x.rno)===String(r.rno));
+      if(existing){
+        if(r.mkm)existing.mkm=parseFloat(r.mkm)||existing.mkm;
+        if(r.ekm)existing.ekm=parseFloat(r.ekm)||existing.ekm;
+        if(r.rate)existing.rate=parseFloat(r.rate)||existing.rate;
+        if(r.tkm)existing.tkm=parseFloat(r.tkm)||existing.tkm;
+        if(r.tl)existing.tl=parseFloat(r.tl)||existing.tl;
+        updated++;
+      } else {
+        state[curMonth].routes.push({
+          id:nid++,
+          rno:String(r.rno),
+          mkm:parseFloat(r.mkm)||0,
+          ekm:parseFloat(r.ekm)||0,
+          rate:parseFloat(r.rate)||0,
+          mr:0,er:0,
+          tkm:parseFloat(r.tkm)||0,
+          tl:parseFloat(r.tl)||0
+        });
+        added++;
+      }
+    });
+
+    saveState();
+    render();
+    showToast(`✅ ${added} naye + ${updated} update hue routes!`,'var(--green)');
+  }catch(e){
+    console.error(e);
+    showToast('❌ Error: '+e.message,'var(--red)');
+  }
+  input.value='';
+}
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+// Restore day button state for current month
+updDayBtns(state[curMonth].days);
+// Update last saved label
+updateSavedLabel();
+// Initial render
+render();
+// Show welcome toast if data was loaded
+try{
+  const raw=localStorage.getItem(LS_KEY);
+  if(raw){
+    const{savedAt}=JSON.parse(raw);
+    if(savedAt){
+      const d=new Date(savedAt);
+      const label=`${d.getDate()}/${d.getMonth()+1} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+      showToast('✅ Data load hua: '+label,'var(--blue)');
+    }
+  }
+}catch(e){}
+</script>
+
+
+<div id="saveToast" style="position: fixed; bottom: 24px; right: 24px; z-index: 9999; padding: 8px 16px; border-radius: 10px; font-family: Orbitron, sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; border-width: 1px; border-style: solid; border-color: var(--green); border-image: initial; backdrop-filter: blur(14px); transition: 0.3s; opacity: 0; transform: translateY(10px); color: var(--green); background: rgba(0, 255, 157, 0.12); box-shadow: 0 0 18px var(--green)44;">💾 Saved!</div></body></html>
